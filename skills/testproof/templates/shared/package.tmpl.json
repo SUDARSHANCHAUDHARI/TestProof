@@ -41,6 +41,7 @@
     "audit": "node scripts/audit.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run audit",
     "verify": "bash scripts/verify.sh",
+    "prove": "node scripts/prove.mjs",
     "triage": "node scripts/triage.mjs",
     "trace": "node scripts/trace-matrix.mjs",
     // @if api
