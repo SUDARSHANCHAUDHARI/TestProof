@@ -113,3 +113,24 @@ test('the build command that plan prints is accepted', () => {
     assert.equal(existsSync(join(dir, '.env')), !flags.includes('--no-env'));
   }
 });
+
+test('each test file belongs to one project, whatever folder the project is in', () => {
+  const dir = tempDir('folders');
+  const { code, out } = scaffold(dir, ['--type', 'ui-api', '--mfa', 'yes', '--visual', 'yes', '--a11y', 'yes']);
+  assert.equal(code, 0, out);
+  const config = read(dir, 'playwright.config.ts');
+  const helper = config.match(/const inTests = [\s\S]*?;\n/)[0].replace(': string', '');
+  const calls = [...new Set(config.match(/\binTests\('[^)]*\)/g))];
+  const patterns = new Function(`${helper} return [${calls.join(', ')}];`)();
+  const files = {
+    'ui/a.spec.ts': 'ui|e2e|a11y', 'e2e/a.spec.ts': 'ui|e2e|a11y', 'a11y/a.spec.ts': 'ui|e2e|a11y',
+    'api/users/a.spec.ts': 'api', 'unit/a.spec.ts': 'unit', 'visual/a.spec.ts': 'visual', 'setup/a.setup.ts': 'setup',
+  };
+  for (const root of ['/work/shop', '/work/e2e', '/work/api', '/work/tests/e2e', '/work/tests/api', 'C:\\work\\tests\\ui'])
+    for (const [file, folders] of Object.entries(files)) {
+      const path = [root, 'tests', ...file.split('/')].join(root.includes('\\') ? '\\' : '/');
+      const matches = calls.filter((_, index) => patterns[index].test(path));
+      assert.equal(matches.length, 1, `${path}: ${matches.join(', ') || 'no project'}`);
+      assert.ok(matches[0].startsWith(`inTests('${folders}'`), `${path}: ${matches[0]}`);
+    }
+});

@@ -14,13 +14,20 @@ const reporter: ReporterDescription[] = [
 // @if allure
 reporter.push(['allure-playwright', { resultsDir: 'allure-results' }]);
 // @endif
+
+/**
+ * Files in these folders of tests/. Playwright matches the full path, so only the last `tests` folder counts:
+ * the project itself can sit in a folder called e2e, api or tests.
+ */
+const inTests = (folders: string, kind = 'spec') =>
+  new RegExp(String.raw`[\\/]tests[\\/](${folders})[\\/](?!(.*[\\/])?tests[\\/]).*\.${kind}\.ts$`);
 // @if ui
 
 /** Specs that run in every browser project. */
 // @if a11y
-const BROWSER_TESTS = /[\\/](ui|e2e|a11y)[\\/].*\.spec\.ts$/;
+const BROWSER_TESTS = inTests('ui|e2e|a11y');
 // @else
-const BROWSER_TESTS = /[\\/](ui|e2e)[\\/].*\.spec\.ts$/;
+const BROWSER_TESTS = inTests('ui|e2e');
 // @endif
 
 const browserProject = (name: string, device: PlaywrightTestProject['use']): PlaywrightTestProject => ({
@@ -73,13 +80,13 @@ export default defineConfig({
 
   projects: [
     // @if ui && auth && !worker
-    { name: 'setup', testMatch: /[\\/]setup[\\/].*\.setup\.ts$/ },
+    { name: 'setup', testMatch: inTests('setup', 'setup') },
     // @endif
     // @if mfa
-    { name: 'unit', testMatch: /[\\/]unit[\\/].*\.spec\.ts$/ },
+    { name: 'unit', testMatch: inTests('unit') },
     // @endif
     // @if api
-    { name: 'api', testMatch: /[\\/]api[\\/].*\.spec\.ts$/ },
+    { name: 'api', testMatch: inTests('api') },
     // @endif
     // @if ui
     browserProject('chromium', devices['Desktop Chrome']),
@@ -99,7 +106,7 @@ export default defineConfig({
       ? [
           {
             ...browserProject('visual', { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }),
-            testMatch: /[\\/]visual[\\/].*\.spec\.ts$/,
+            testMatch: inTests('visual'),
           },
         ]
       : []),
