@@ -20,9 +20,24 @@ npx playwright test tests/<area>/<file>.spec.ts      # or: npx jest tests/<area>
 - Application bug: report it (title, steps, expected, actual, evidence) and pin it with a characterisation test
   tagged `@known-bug` (see playwright-ui.md). Never weaken, skip, or `test.fail()` it away.
 
-## Gate 3: mutation sanity check (per new test, mentally or for real)
+## Gate 3: proof (do the tests notice a broken app?)
 
-For each assertion ask: if the feature broke in the most likely way, would this fail?
+```bash
+npm run prove -- --list                          # what would be broken
+npm run prove -- --allow-write /api/login        # break one thing at a time and score the suite
+```
+`prove` puts a local proxy between the tests and the app. It fakes server errors, wrong numbers, wrong text, empty
+lists, lost writes and dead buttons, one per run, and runs only the tests that use the broken part.
+- **MISSED**: the app was broken and every test stayed green. Add or strengthen an assertion, then run it again.
+- **Each test, weakest first**: a good test can hide a weak one in the score. A test at 0 proves nothing: fix or drop it.
+- **NOT JUDGED**: no verdict, and it does not count in the score. The report gives the reason.
+- **Safety**: only this computer is allowed by default. `--allow-host <host>` adds a test environment; ask the user
+  first and never use it for production. While something is broken, writes are blocked unless `--allow-write <path>`
+  names them, usually the login. The first and last run break nothing, so they write what the tests always write.
+- **Limits**: it breaks HTTP answers and buttons, not logic inside the browser. `BASE_URL` / `API_URL` must be where the
+  tests get the address. Logins that check the exact address (SSO redirects) do not work through the proxy.
+
+For what `prove` cannot reach, ask of each assertion: if the feature broke in the most likely way, would this fail?
 - Quick real check for a key test: temporarily change the expected value (or the input) and confirm the test fails
   with a clear message, then revert. A test that cannot fail is worse than no test.
 - **Default-state trap**: if the page already shows the expected result before the action (list already sorted A-Z,
