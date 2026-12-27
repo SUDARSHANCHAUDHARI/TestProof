@@ -1,0 +1,14 @@
+{
+  "name": "testproof",
+  "description": "TestProof: build a Playwright or Jest suite and check it with quality gates.",
+  "owner": {
+    "name": "SUDARSHANCHAUDHARI"
+  },
+  "plugins": [
+    {
+      "name": "testproof",
+      "source": "./",
+      "description": "Build, migrate, triage and review Playwright and Jest test suites, with quality gates that check every result."
+    }
+  ]
+}
