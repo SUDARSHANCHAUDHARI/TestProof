@@ -56,3 +56,23 @@ test('a tag inside describe.each belongs to that test only', () => {
   assert.match(rows['APP-2'], /failing/i);
   assert.match(rows['APP-3'], /not covered/i);
 });
+
+test('a passing known-bug test does not verify its requirement', () => {
+  const rows = trace(
+    `test('total is right', { tag: '@APP-1' }, async () => {});
+test.describe('Known bugs', { tag: '@known-bug' }, () => {
+  test('discount is ignored', { tag: '@APP-1' }, async () => {});
+});
+it('keeps the old name @known-bug @APP-2', async () => {});
+test('sorts by price', { tag: ['@APP-3', '@known-bug'] }, async () => {});`,
+    [
+      ['total is right', true],
+      ['Known bugs › discount is ignored', true],
+      ['keeps the old name @known-bug @APP-2', true],
+      ['sorts by price', false],
+    ],
+  );
+  assert.match(rows['APP-1'], /\| known bug \|/);
+  assert.match(rows['APP-2'], /\| known bug \|/);
+  assert.match(rows['APP-3'], /failing/i);
+});

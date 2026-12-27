@@ -51,6 +51,7 @@ test('missed breaks, open requirements and recent flakes are never good', () => 
   assert.equal(requirement('P2', 'NOT COVERED'), 'attention');
   assert.equal(requirement('P2', 'FAILING'), 'problem');
   assert.equal(requirement('P1', 'covered'), 'attention');
+  assert.equal(requirement('P1', 'known bug'), 'attention');
 
   const flakes = (cleanSince) =>
     flakeSection({ runs: 20, broken: [], flaky: [{ id: 'a', bad: 1, runs: 20, cleanSince, cause: null }] }).state;
