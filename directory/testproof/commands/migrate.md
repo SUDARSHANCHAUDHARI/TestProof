@@ -3,9 +3,9 @@ description: Move a Selenium, Cypress, WebdriverIO or Protractor suite to Playwr
 argument-hint: "[folder of the old tests]"
 ---
 
-Move a test suite to Playwright. Folder of the old tests: $ARGUMENTS
+Move a test suite to Playwright. The user names the folder of the old tests; ask for it if it is missing.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/testproof/references/migration.md` and follow its workflow in order.
+Load the `testproof` skill, read its migration guide and follow that workflow in order.
 
 1. Take the inventory first. It only reads. Show its numbers and agree on the scope with the user.
 2. Build the new project next to the old one, and move the first area completely before the others.

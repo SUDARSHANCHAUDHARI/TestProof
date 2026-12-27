@@ -13,14 +13,14 @@ Use the layout in [architecture](architecture.md).
 
 | File | Content |
 |---|---|
-| `package.json` | scripts `test`, `lint`, `format`, `format:check`, `typecheck` (`tsc --noEmit`) and `check` (format check, lint, typecheck) |
+| `package.json` | scripts `test`, `lint`, `format`, `format:check`, `typecheck` (no output files) and `check` (format check, lint, typecheck) |
 | `tsconfig.json`, `eslint.config.mjs`, Prettier config | see [lint and TS](lint-format.md) |
 | `playwright.config.ts` or `jest.config.mjs` | see below, and [Jest API](jest-axios-api.md) |
 | `src/config/env.ts` | the one module that reads settings and validates them with zod; it fails at start and names what is missing |
 | example settings file | every setting with an empty value, committed; the real file is git-ignored |
-| `.gitignore` | the real settings file, `.auth/`, `reports/`, `playwright-report/`, `test-results/`, `node_modules/` |
+| `.gitignore` | the real settings file, the saved sessions folder, `reports/`, `playwright-report/`, `test-results/`, `node_modules/` |
 | `docs/requirements.csv` | `id,title,priority,source` |
-| `README.md` | how to install, configure and run |
+| `README.md` | how to set up, configure and run |
 
 ## Playwright config essentials
 
@@ -61,8 +61,8 @@ export default defineConfig({
   `ignoredPageErrors` options.
 - A `logIn(page, role)` helper used by the setup project and the per-worker fixture.
 
-## Install and check the skeleton
+## Check the skeleton
 
-Tell the user which packages you are about to add and get a yes. Add them as development dependencies, install the
-browsers with Playwright's `install` command, format once, then run the `check` script. It must pass before you write
+Tell the user which packages you are about to add and get a yes. Add them as development dependencies, let
+Playwright fetch its browsers, format once, then run the `check` script. It must pass before you write
 tests. Fix errors in what you wrote; do not disable rules.

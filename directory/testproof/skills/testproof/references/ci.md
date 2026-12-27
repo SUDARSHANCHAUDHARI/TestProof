@@ -9,7 +9,7 @@ the subfolder as its working directory.
 ## Pipeline shape (both providers)
 
 ```
-quality  (install from the lock file, run the check script)          fast feedback, no browsers
+quality  (packages from the lock file, then the check script)        fast feedback, no browsers
    |
 test     (Playwright: 2 shards, 1 with 2FA, blob + junit per shard | Jest: one job, junit + html)
    |
@@ -19,11 +19,11 @@ report   (Playwright: merge blobs into one HTML report; always runs, even after 
 ## Principles
 
 - **Fail fast**: static checks first; tests only run when the code is lint and type clean.
-- **Deterministic installs**: install exactly the lock file; cache keyed on `package-lock.json`.
+- **Same packages every time**: use exactly the versions in the lock file; key the cache on that file.
 - **Node version** from `.nvmrc`.
-- **Browsers**: install only the browsers you run, or use the official Playwright image that matches the installed
-  version.
-- **Sharding**: `--shard=i/n` + `blob` reporter + `merge-reports`. Scale `n` with suite duration (aim < 10 min per shard).
+- **Browsers**: fetch only the browsers you run, or use the official Playwright image that matches the project's
+  Playwright version.
+- **Sharding**: split the run into shards, use the `blob` reporter, then merge. Scale with suite duration (aim < 10 min per shard).
 - **Artifacts always** (`if: !cancelled()` / `when: always`): reports, traces, junit: failures are where you need them.
 - **Reachable address**: a CI machine cannot reach an app that runs only on a developer's computer. Point the CI
   settings at a deployed test environment.
@@ -47,6 +47,6 @@ GitLab: Settings -> CI/CD -> Variables (mark secrets Masked; Protected if only f
 
 ## Useful extras
 
-- Run only changed tests on PRs: `playwright test --only-changed=origin/main` (fast pre-check job).
-- Smoke job on deploy: `playwright test --grep @smoke`.
+- Run only the tests changed since the main branch on PRs (fast pre-check job).
+- Smoke job on deploy: only the tests tagged `@smoke`.
 - 2FA projects run in one CI job, or with one account per job.

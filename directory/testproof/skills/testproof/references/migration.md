@@ -35,11 +35,11 @@ Migration is a rewrite against the real app, guided by the old tests; not a line
 | `driver.switchTo().frame('x')` | `page.frameLocator('#x').getByRole(...)` |
 | new window / tab handles | `const popup = page.waitForEvent('popup'); await click; await popup` |
 | `cy.origin(...)` | not needed: Playwright crosses origins natively |
-| `@DataProvider`, `parametrize`, `it.each` | `for (const c of cases) test(\`... ${c.name}\`, ...)` |
+| `@DataProvider`, `parametrize`, `it.each` | `for (const c of cases) test(c.name, ...)` |
 | `beforeEach(login)` through the UI | storageState: start signed in |
 | Page Factory `@FindBy` | page object with `readonly` locators in the constructor |
 | `cy.fixture('user.json')` | builders in `src/data/builders` (unique data), JSON imports for static data |
-| retries in the runner (`retryAnalyzer`, `--reruns`) | 0 locally, at most 1-2 in CI with traces; fix the flakes |
+| retries in the runner (`retryAnalyzer`, rerun options) | 0 locally, at most 1-2 in CI with traces; fix the flakes |
 | Cucumber `.feature` files | keep the scenarios as test names / steps; plain Playwright tests unless BDD is required (then playwright-bdd) |
 
 ## What not to migrate

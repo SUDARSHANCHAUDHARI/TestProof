@@ -3,10 +3,10 @@
 ## Visual regression (optional)
 
 Screenshots differ between operating systems (fonts, anti-aliasing), so baselines are created and compared only
-inside one pinned environment, the official Playwright image `mcr.microsoft.com/playwright:v<installed version>-noble`.
+inside one pinned environment, the official Playwright Docker image of the same version as the project.
 Run the screenshot tests inside that image, in CI as the job's container or on a machine with Docker. Keep them in
 their own `visual` project that only runs there, so a normal test run never compares screenshots on a developer
-machine. Create or update baselines with `--update-snapshots` inside the same image, then review the PNGs in the diff.
+machine. Create or update baselines inside the same image, then review the PNGs in the diff.
 
 Rules:
 - Few, stable screenshots of key states (page or component), not every page. Prefer element screenshots.
@@ -29,10 +29,10 @@ report, and fails on serious or critical violations that are not in `known-viola
 
 ## Cross-browser and mobile
 
-Projects: chromium, firefox, webkit, mobile-chrome (Pixel 7), mobile-safari (iPhone 14). Install those browsers
-with Playwright's `install` command before the first run.
-- Run everything on chromium on each PR; run all projects nightly or before release (`--project` filter), or
-  tag the cross-browser-relevant tests and run them with `--grep @cross`.
+Projects: chromium, firefox, webkit, mobile-chrome (Pixel 7), mobile-safari (iPhone 14). Playwright must
+fetch those browsers before the first run.
+- Run everything on chromium on each PR; run all projects nightly or before release (filter by project), or
+  tag the cross-browser-relevant tests and run only those there.
 - A failure in one browser only: compare traces between projects. Real browser differences are app bugs;
   do not branch tests per browser except for documented platform behaviour (`test.skip(browserName === ...)`
   with a reason).

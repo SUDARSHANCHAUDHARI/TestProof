@@ -33,17 +33,17 @@ describe('Orders API', () => {
   afterAll(async () => { await orders.deleteCreated(); });
 
   it('creates an order @smoke', async () => { ... });
-  it.each([...cases])('rejects an order $name', async ({ payload, status }) => { ... });
+  it.each([...cases])('rejects an order: %s', async (_name, { payload, status }) => { ... });
 });
 ```
-- One top-level `describe` per resource, max 2 levels deep, hooks at the top.
-- `it.each` with object rows and `$name` titles for validation matrices.
+- One top-level `describe` per resource, max 2 levels deep, setup and teardown at the top.
+- `it.each` with `[name, { payload, status }]` rows for validation matrices; `%s` puts the name in the title.
 - No conditional expects (`jest/no-conditional-expect`); split into separate tests instead.
 - Async assertions: `await expect(promise).resolves.toEqual(...)` / `.rejects.toThrow(...)`: always awaited.
 
 ## Runner configuration (jest.config.mjs)
 
-- `@swc/jest` transform: fast, strips types; a `typecheck` script (`tsc --noEmit`) does the type checking.
+- `@swc/jest` transform: fast, strips types; a separate `typecheck` script does the type checking.
 - `moduleNameMapper` mirrors the tsconfig `paths` aliases (keep them in sync).
 - `testTimeout: 30_000`; `maxWorkers: 2` in CI (APIs often rate-limit), `50%` locally.
 - Reporters: default + `jest-junit` (CI test tab) + `jest-html-reporters` (human-readable report); Allure via

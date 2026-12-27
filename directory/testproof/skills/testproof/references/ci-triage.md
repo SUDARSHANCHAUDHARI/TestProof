@@ -13,7 +13,7 @@ come from the same run. With several runs, mark the tests that flip between pass
 | Configuration | missing env var, wrong cwd, bad baseURL | Fix CI variables / run from the project root |
 | Environment / network | app down, DNS, refused connection | Check the environment first; do not touch tests |
 | Server error (5xx) | backend bug | Report with the request id from the trace |
-| Authentication / session | expired session, wrong credentials, lockout | See auth-advanced.md (session length, per-worker login) |
+| Authentication / session | expired session, wrong password, lockout | See auth-advanced.md (session length, per-worker login) |
 | JavaScript error in the app | uncaught exception (page-error guard) | App bug; or add to `ignoredPageErrors` with a ticket |
 | Visual difference | real UI change or unstable render | Open the diff; update the baseline only for intended changes |
 | API contract | response no longer matches the schema | Spec changed? update the schemas; otherwise an API bug |
@@ -34,17 +34,15 @@ come from the same run. With several runs, mark the tests that flip between pass
 
 ## Flaky tests
 
-A test is flaky when the same code passes and fails. Prove it, then fix it:
-```bash
-playwright test <file> --repeat-each 20 --retries 0 --workers 4    # reproduce under parallel load
-playwright test --repeat-each 5 --retries 0                        # whole suite, no retries
-```
+A test is flaky when the same code passes and fails. Prove it, then fix it: repeat the
+file 20 times with 4 workers and no retries to reproduce it under parallel load, then the whole suite 5 times.
+
 Which one to fix first? Rank by bad runs over the result files of the last runs, oldest first. A test that passed and
 now fails on every run is broken, not flaky. Fail and pass on the same commit is flaky, unless there were uncommitted
 changes. Result folders are usually not in git, so keep the files of past runs as CI artifacts. With only a few runs,
 say that the ranking is weak.
 
 Usual causes, in order: shared data between tests (unique data from builders), asserting before the app
-settled (use web-first assertions on the final state), order dependency (run the file alone and shuffled with
-`--fully-parallel`), animations and time (`clock` API), third-party calls (route them), session expiry under
+settled (use web-first assertions on the final state), order dependency (run the file alone, then
+fully parallel), animations and time (`clock` API), third-party calls (route them), session expiry under
 long runs. Quarantine only with an owner and a ticket; a quarantined test is still a failing test.
