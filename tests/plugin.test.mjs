@@ -18,6 +18,7 @@ function install(...args) {
 test('every version field is the same', () => {
   const { version } = JSON.parse(read('package.json'));
   assert.equal(JSON.parse(read('.claude-plugin', 'plugin.json')).version, version);
+  assert.equal(JSON.parse(read('.claude-plugin', 'marketplace.json')).plugins[0].version, version);
   assert.equal(field(read('skills', 'testproof', 'SKILL.md'), 'version'), version);
   assert.equal(field(read('skills', 'test-reviewer', 'SKILL.md'), 'version'), version);
 });
