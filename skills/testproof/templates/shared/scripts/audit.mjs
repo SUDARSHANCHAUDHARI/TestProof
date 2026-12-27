@@ -4,7 +4,7 @@
  *
  * Catches what linters miss or what AI-generated tests commonly get wrong: hard waits, forced
  * clicks, XPath, non-retrying assertions, assertions in page objects, unparameterised SQL,
- * hard-coded secrets, leftover TODO(adapt) markers... With TypeScript installed in the project it also
+ * hard-coded secrets, leftover scaffold markers... With TypeScript installed in the project it also
  * reads the structure of the code (audit-structure.mjs) and finds tests that cannot fail.
  *
  * Usage:
