@@ -8,7 +8,23 @@ already on `main`.
 
 ## Usage
 
-Nothing to install yet.
+In Claude Code:
+
+```
+/plugin marketplace add SUDARSHANCHAUDHARI/TestProof
+/plugin install testproof@testproof
+```
+
+Without the plugin system, clone the repo and run `./install.sh` (`--help` lists the options).
+
+Then ask for what you need:
+
+- "Set up Playwright tests for my app": plans, builds and checks a test project
+- "Move my Cypress tests to Playwright"
+- "Why is my CI run red?": groups failures by cause and finds flaky tests
+- "Generate contract tests from this OpenAPI spec"
+- "Which requirements have no test?"
+- "Review my tests": a read-only review with fixes and a scorecard
 
 ## Credits
 
