@@ -43,6 +43,7 @@
     "verify": "bash scripts/verify.sh",
     "prove": "node scripts/prove.mjs",
     "triage": "node scripts/triage.mjs",
+    "flakes": "node scripts/flakes.mjs",
     "trace": "node scripts/trace-matrix.mjs",
     // @if api
     "gen:api": "node scripts/openapi-gen.mjs",

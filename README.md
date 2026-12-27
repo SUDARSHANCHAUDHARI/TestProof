@@ -22,6 +22,7 @@ Then ask for what you need:
 - "Set up Playwright tests for my app": plans, builds and checks a test project
 - "Move my Cypress tests to Playwright"
 - "Why is my CI run red?": groups failures by cause and finds flaky tests
+- "Which flaky test should I fix first?": remembers every run and ranks the flaky tests, worst first
 - "Generate contract tests from this OpenAPI spec"
 - "Do my tests catch real bugs?": breaks the app on purpose, one thing at a time, and lists the breaks
   no test noticed
