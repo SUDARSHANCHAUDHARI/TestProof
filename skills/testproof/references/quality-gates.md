@@ -34,6 +34,8 @@ lists, lost writes and dead buttons, one per run, and runs only the tests that u
 - **Safety**: only this computer is allowed by default. `--allow-host <host>` adds a test environment; ask the user
   first and never use it for production. While something is broken, writes are blocked unless `--allow-write <path>`
   names them, usually the login. The first and last run break nothing, so they write what the tests always write.
+  Only traffic to `BASE_URL` / `API_URL` goes through the proxy: if the page calls another address directly, those
+  writes are not blocked.
 - **Limits**: it breaks HTTP answers and buttons, not logic inside the browser. `BASE_URL` / `API_URL` must be where the
   tests get the address. Logins that check the exact address (SSO redirects) do not work through the proxy.
 
