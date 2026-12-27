@@ -40,6 +40,7 @@ const DEFAULTS = {
 };
 const BOOLEAN = new Set(['force', 'keep-staging']);
 const UI_ONLY = ['roles', 'session', 'mfa', 'browsers', 'visual', 'a11y'];
+const AUTH_ONLY = ['roles', 'session', 'mfa'];
 
 const log = console.info;
 const fail = (message, code = 1) => {
@@ -63,7 +64,7 @@ function parse(argv) {
   }
   if (!given.type) fail('--type is required (ui | ui-api | api)', 2);
   if (given.type === 'api') for (const key of UI_ONLY) if (key in given) fail(`--${key} applies to UI projects only`, 2);
-  if (given.auth === 'no') for (const key of ['roles', 'session', 'mfa']) if (key in given) fail(`--${key} needs --auth yes`, 2);
+  if (given.auth === 'no') for (const key of AUTH_ONLY) if (key in given) fail(`--${key} needs --auth yes`, 2);
   const options = { ...DEFAULTS, ...given };
   options.name ??= basename(resolve(options.dir));
   for (const [key, valid] of Object.entries(CHOICES)) if (!valid.includes(options[key])) fail(`Invalid --${key} "${options[key]}". Valid: ${valid.join(', ')}`, 2);
@@ -216,7 +217,9 @@ const plan = buildPlan(options);
 const deps = devDependencies(plan);
 const needed = plan.layers.flatMap((layer) => MANIFEST[layer].split(' ').map((entry) => ({ layer, file: entry.split(':')[0], hash: entry.split(':')[1] })));
 const stageDir = join(plan.dir, STAGING);
-const flagText = Object.entries(options).filter(([k]) => k !== 'dir' && (k in DEFAULTS || k === 'type' || k === 'name')).map(([k, v]) => `--${k} ${v}`).join(' ');
+// Only options that build accepts for this project.
+const unusable = [...(options.type === 'api' ? UI_ONLY : []), ...(options.auth === 'no' ? AUTH_ONLY : [])];
+const flagText = Object.entries(options).filter(([k]) => k !== 'dir' && !unusable.includes(k) && (k in DEFAULTS || k === 'type' || k === 'name')).map(([k, v]) => `--${k} ${v}`).join(' ');
 
 if (command === 'plan') {
   log(`${plan.vars.STACK_SUMMARY}\n\nLayers: ${plan.layers.join(', ')}\n`);
