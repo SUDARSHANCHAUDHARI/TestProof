@@ -155,7 +155,7 @@ let testCount = 0;
 for (const file of existsSync(options.tests) ? listFiles(options.tests) : []) {
   const code = readFileSync(file, 'utf8');
   const rel = relative(process.cwd(), file);
-  const scopes = []; // describe blocks: { end, ids, title }
+  const scopes = []; // describe blocks: { end, ids, title, knownBug }
   for (const { index, kind, title, callStart } of declarations(code)) {
     if (
       kind === 'test' &&
@@ -171,18 +171,20 @@ for (const file of existsSync(options.tests) ? listFiles(options.tests) : []) {
       .search(/(async\s*)?(\([^()]*\)|\b\w+)\s*=>|function\s*\w*\s*\(/);
     const head = code.slice(callStart, callback === -1 ? callEnd : callStart + callback);
     const ownIds = [...head.matchAll(ID)].map((m) => m[1]);
+    const ownBug = /@known-bug\b/.test(head);
     while (scopes.length && scopes.at(-1).end < index) scopes.pop();
     if (kind === 'describe') {
-      scopes.push({ end: callEnd, ids: ownIds, title });
+      scopes.push({ end: callEnd, ids: ownIds, title, knownBug: ownBug });
       continue;
     }
     testCount++;
     const name = [...scopes.map((s) => s.title), title].join(' › ');
     const ids = [...new Set([...scopes.flatMap((s) => s.ids), ...ownIds])];
+    const knownBug = ownBug || scopes.some((s) => s.knownBug);
     if (ids.length === 0) untagged.push(`${rel} › ${name}`);
     for (const id of ids) {
       const list = links.get(id) ?? [];
-      list.push({ test: name.replace(ID, '').replace(/\s+/g, ' ').trim(), file: rel });
+      list.push({ test: name.replace(ID, '').replace(/\s+/g, ' ').trim(), file: rel, knownBug });
       links.set(id, list);
     }
   }
@@ -232,6 +234,8 @@ const rowsOut = requirements.map((req) => {
   if (tests.length > 0) {
     if (results.length === 0) status = 'covered';
     else if (statuses.includes('failed')) status = 'FAILING';
+    // A @known-bug test passes while the app is wrong, so its pass proves that the requirement is not met.
+    else if (tests.some((t, i) => t.knownBug && statuses[i] === 'passed')) status = 'known bug';
     else if (statuses.every((s) => s === 'passed')) status = 'verified';
     else status = statuses.includes('passed') ? 'partly run' : 'not run';
   }

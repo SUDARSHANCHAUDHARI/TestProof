@@ -26,8 +26,10 @@ it('rejects a duplicate email @USERS-7', async () => { ... });     // Jest: in t
 npm run trace                               # reports/traceability.md from tags + last JUnit results
 node scripts/trace-matrix.mjs --strict      # exit 1 if a P1 requirement is not covered or failing (CI gate)
 ```
-Statuses: VERIFIED (tests exist and passed), FAILING, NOT RUN (tests exist, no results), NOT COVERED. Also
-listed: orphan tags (ids not in the CSV: typo or missing requirement) and untagged tests.
+Statuses: VERIFIED (tests exist and passed), FAILING, KNOWN BUG (a `@known-bug` test passed, so the app still
+breaks the requirement), NOT RUN (tests exist, no results), NOT COVERED. `--strict` lets a
+known bug pass: report it as a gap. Also listed: orphan tags (ids not in the CSV: typo or missing requirement)
+and untagged tests.
 
 How to report it: "P1: 14/15 verified, AUTH-9 not covered (needs a lockout account)". Coverage by count is not
 quality: one shallow test tagged with five ids is still one test; review the tests behind each P1.
