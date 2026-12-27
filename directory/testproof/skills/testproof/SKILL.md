@@ -18,7 +18,7 @@ Guides only. It ships no programs or templates:
   versions the project already has.
 - Names used in the guides (`logIn`, the `sessions` fixture, `fillSecret`, `pollUntil`, `toMatchSchema` and so on)
   are helpers that you write in the user's project. Check that one exists before you call it.
-- Before adding packages or starting Docker, say so and get a yes.
+- Before the project gets a new dependency or Docker is started, say so and get a yes.
 - Do not open or print the file that holds test account passwords. The tests read it; you do not need to.
 
 ## Pick the mode
@@ -49,7 +49,7 @@ Defaults when the user does not care: login yes, role `user`, one login per run,
 HTML report, Chromium, no visual tests, accessibility yes.
 
 ### Phase 2: Set up the project
-Read [project setup](references/scaffolding.md). Write the files for the chosen options, add the packages, then run the
+Read [project setup](references/scaffolding.md). Write the files for the chosen options, then run the project's
 static checks. They must pass before you write tests.
 
 ### Phase 3: Explore the real system

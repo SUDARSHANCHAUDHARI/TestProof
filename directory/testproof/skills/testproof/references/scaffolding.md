@@ -13,19 +13,20 @@ Use the layout in [architecture](architecture.md).
 
 | File | Content |
 |---|---|
-| `package.json` | scripts `test`, `lint`, `format`, `format:check`, `typecheck` (no output files) and `check` (format check, lint, typecheck) |
+| `package.json` | the project's tasks: `test`, `lint`, `format`, `format:check`, `typecheck` (no output files) and `check` (all static checks) |
 | `tsconfig.json`, `eslint.config.mjs`, Prettier config | see [lint and TS](lint-format.md) |
 | `playwright.config.ts` or `jest.config.mjs` | see below, and [Jest API](jest-axios-api.md) |
 | `src/config/env.ts` | the one module that reads settings and validates them with zod; it fails at start and names what is missing |
 | example settings file | every setting with an empty value, committed; the real file is git-ignored |
 | `.gitignore` | the real settings file, the saved sessions folder, `reports/`, `playwright-report/`, `test-results/`, `node_modules/` |
 | `docs/requirements.csv` | `id,title,priority,source` |
-| `README.md` | how to set up, configure and run |
+| `README.md` | how to configure the tests and start them |
 
 ## Playwright config essentials
 
+`defineConfig` and `devices` come from Playwright's test module.
+
 ```ts
-import { defineConfig, devices } from '@playwright/test';
 import { env } from './src/config/env';
 
 export default defineConfig({
@@ -63,6 +64,6 @@ export default defineConfig({
 
 ## Check the skeleton
 
-Tell the user which packages you are about to add and get a yes. Add them as development dependencies, let
-Playwright fetch its browsers, format once, then run the `check` script. It must pass before you write
-tests. Fix errors in what you wrote; do not disable rules.
+Tell the user which test tools and browsers the project needs, and get a yes before it gets them. Tools used only for
+testing belong with the development tools in `package.json`. Format once, then do the static check. It must pass
+before you write tests. Fix errors in what you wrote; do not disable rules.

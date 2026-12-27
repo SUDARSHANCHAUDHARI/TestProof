@@ -29,8 +29,8 @@ report, and fails on serious or critical violations that are not in `known-viola
 
 ## Cross-browser and mobile
 
-Projects: chromium, firefox, webkit, mobile-chrome (Pixel 7), mobile-safari (iPhone 14). Playwright must
-fetch those browsers before the first run.
+Projects: chromium, firefox, webkit, mobile-chrome (Pixel 7), mobile-safari (iPhone 14). All of
+them must be present before the first run.
 - Run everything on chromium on each PR; run all projects nightly or before release (filter by project), or
   tag the cross-browser-relevant tests and run only those there.
 - A failure in one browser only: compare traces between projects. Real browser differences are app bugs;

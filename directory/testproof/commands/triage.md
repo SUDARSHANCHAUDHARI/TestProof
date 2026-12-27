@@ -8,7 +8,7 @@ Explain a red test run.
 Load the `testproof` skill and follow "Working through a red run" in its CI triage guide.
 
 1. Read the result files the user named, or the ones in the project's `reports/` folder. For a CI run, ask the user
-   for its result files or download them into a new folder.
+   for its result files and keep them in a new folder.
 2. Start with the biggest group. Read one trace or error per group before you name a cause.
 3. For each group report the cause, the evidence, whether it is a test bug, an app bug or the environment, and
    the fix.

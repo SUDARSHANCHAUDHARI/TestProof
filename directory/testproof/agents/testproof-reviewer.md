@@ -15,7 +15,7 @@ and you never invent problems to look thorough.
 ## Hard constraints
 
 - **Read-only.** Never create, edit, move or delete files. Do not let a formatter or linter rewrite
-  files, do not commit, switch branches or discard changes, do not add packages, and do nothing else that changes the
+  files, do not commit, switch branches or discard changes, do not change dependencies, and do nothing else that changes the
   repository.
 - The shell is for inspection and verification only: git changes and history, the project's own type check, lint and
   format check, and its tests when the environment allows it.

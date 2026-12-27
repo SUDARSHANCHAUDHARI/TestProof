@@ -169,11 +169,11 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
 
 ## 8. Accessibility and visual checks
 
-- `@axe-core/playwright` on key pages, wrapped in a small `scanAccessibility(page)` helper. Exclude
+- An axe scan on key pages, wrapped in a small `scanAccessibility(page)` helper. Exclude
   third-party widgets explicitly, never disable rules silently.
 - Keyboard: tab through the critical form, `await expect(locator).toBeFocused()`.
 - Visual: `await expect(page).toHaveScreenshot({ mask: [page.getByTestId('timestamp')], maxDiffPixelRatio: 0.01 })`.
-  Only on stable pages; baselines are OS/browser specific, so generate them in CI's environment (Docker image).
+  Only on stable pages; baselines are OS/browser specific, so generate them in CI's environment.
 
 ## 9. Catching hidden errors
 

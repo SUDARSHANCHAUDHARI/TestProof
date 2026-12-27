@@ -9,7 +9,7 @@ the subfolder as its working directory.
 ## Pipeline shape (both providers)
 
 ```
-quality  (packages from the lock file, then the check script)        fast feedback, no browsers
+quality  (exact locked versions, then the static check)              fast feedback, no browsers
    |
 test     (Playwright: 2 shards, 1 with 2FA, blob + junit per shard | Jest: one job, junit + html)
    |
@@ -19,9 +19,9 @@ report   (Playwright: merge blobs into one HTML report; always runs, even after 
 ## Principles
 
 - **Fail fast**: static checks first; tests only run when the code is lint and type clean.
-- **Same packages every time**: use exactly the versions in the lock file; key the cache on that file.
+- **Same versions every time**: use exactly the versions in the lock file; key the cache on that file.
 - **Node version** from `.nvmrc`.
-- **Browsers**: fetch only the browsers you run, or use the official Playwright image that matches the project's
+- **Browsers**: provide only the browsers you test on, or use the official Playwright image that matches the project's
   Playwright version.
 - **Sharding**: split the run into shards, use the `blob` reporter, then merge. Scale with suite duration (aim < 10 min per shard).
 - **Artifacts always** (`if: !cancelled()` / `when: always`): reports, traces, junit: failures are where you need them.

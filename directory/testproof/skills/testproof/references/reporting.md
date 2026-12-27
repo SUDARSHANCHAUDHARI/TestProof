@@ -6,7 +6,7 @@
 |---|---|---|
 | Local | `list` + `html` + `junit` + `json` | `playwright-report/`; JUnit and JSON in `reports/` |
 | CI (sharded) | `list` + `blob` + `junit` + `json` | `blob-report/` per shard, merged into one HTML report; `reports/junit.xml` for the CI test tab |
-| Optional | `allure-playwright` | `allure-results/`, turned into a report by the Allure tool |
+| Optional | Allure reporter | `allure-results/`, turned into a report by the Allure tool |
 
 Make reports useful:
 - `test.step('add product to cart', async () => {...})`: readable steps in HTML/Allure.
@@ -14,7 +14,7 @@ Make reports useful:
 - Attach evidence: `await testInfo.attach('order', { body: JSON.stringify(order, null, 2), contentType: 'application/json' })`.
 - Screenshots and video on failure, traces on failure locally: already configured. Projects with a login record no
   traces in CI, because a trace contains request bodies and cookies. Turn it on (`'on-first-retry'`) only when nobody
-  outside the team can open the CI reports; artifacts of a public repository can be downloaded by others.
+  outside the team can open the CI reports; artifacts of a public repository can be opened by others.
 - Never put secrets in step names, attachments or logs. `fill(password)` does exactly that: Playwright writes the value
   into the step title. Fill passwords through a `fillSecret()` helper in `BasePage` that keeps the value out of the step title, and check
   the report to see that it does.
@@ -24,9 +24,9 @@ Make reports useful:
 | Reporter | Output |
 |---|---|
 | `default` | console |
-| `jest-junit` | `reports/junit.xml` (CI test tab; GitLab shows it in merge requests) |
-| `jest-html-reporters` | `reports/html/index.html` |
-| `allure-jest` (optional) | `allure-results/` via `testEnvironment: 'allure-jest/node'` |
+| JUnit reporter | `reports/junit.xml` (CI test tab; GitLab shows it in merge requests) |
+| HTML reporter | `reports/html/index.html` |
+| Allure (optional) | `allure-results/`, through Allure's Jest environment |
 
 ## Evidence summary
 

@@ -56,6 +56,13 @@ test('the directory edition holds no commands, variables or settings file names 
     /\$(\{|[A-Za-z_])/,
     /\.env\b(?!\.)|\.auth\b|\.mcp\.json|CLAUDE\.md|AGENTS\.md|credential/i,
     /\b(hooks?|sub-?agents?)\b/i,
+    /@[a-z-]+\/[a-z*-]+/i,
+    /\bdownload/i,
+    /\bregistr(y|ies)\b/i,
+    /\badd(s|ing)?\b[^.\n]{0,40}\b(packages?|dependenc(y|ies))\b/i,
+    /\b(husky|lint-staged)\b|&&\s*[a-z:]+\s*&&/,
+    /&#?\w+;/,
+    /\bwindow\.\w/,
   ];
   for (const file of files.filter((f) => ['.md', '.json'].includes(extname(f)))) {
     const text = readFileSync(file, 'utf8').replace(/\benv\.[A-Z_]+/g, '');

@@ -2,7 +2,7 @@
 
 Last updated: 28 December 2026.
 
-This policy covers the files in this folder. The full TestProof plugin on GitHub is a different package.
+This policy covers the files in this folder. The full TestProof plugin on GitHub is a separate edition.
 
 ## Summary
 
@@ -38,10 +38,10 @@ login sessions, and reports, traces, screenshots and summaries (`reports/`, `pla
 - **Your application and its services**: the tests send requests to the addresses you configure, including a test
   identity provider, mail sandbox or database if you set them up.
 - **Your CI provider**: if you commit a pipeline, your tests and their reports run and are stored there. Reports of a
-  public repository can be downloaded by others. The same holds for a report you publish, for example to GitHub or
+  public repository can be opened by others. The same holds for a report you publish, for example to GitHub or
   GitLab Pages.
-- **Package registries and container images**: adding test tools or a Playwright image to your project downloads them
-  from the provider you use. Claude says so first.
+- **Providers of test tools**: when your project gets new test tools, browsers or a container image, they come from the
+  provider you use, which sees the request. Claude says so first.
 
 Other tools you connected yourself, such as a browser MCP server, follow their own terms.
 
