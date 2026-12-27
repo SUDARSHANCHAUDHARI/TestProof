@@ -8,7 +8,9 @@ import { TEMPLATES, tempDir } from './helpers.mjs';
 
 const SCRIPT = join(TEMPLATES, 'shared', 'scripts', 'prove.mjs');
 const { changeJson, learnIds, pathPattern, startProxies } = await import(join(TEMPLATES, 'shared', 'scripts', 'prove-proxy.mjs'));
-const { dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, summarise, writeRule } = await import(SCRIPT);
+const {
+  dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, summarise, toMarkdown, writeRule,
+} = await import(SCRIPT);
 
 // A small app that counts the writes it really receives.
 let app;
@@ -74,6 +76,14 @@ test('the proxy breaks a record it only knows by a short random id', async () =>
   } finally {
     proxy.close();
   }
+});
+
+test('the report says next to the score what the score leaves out', () => {
+  const report = (notJudged, leftOut, notRun) =>
+    toMarkdown({ summary: { score: 100, caught: 2, missed: 0, notJudged, tests: [] }, results: [], leftOut, excluded: [], notRun, unstable: [] });
+  assert.match(report(27, ['x']), /2 of 2 judged breaks\.\n\n\*\*Not in the score:\*\* breaks not judged: 27, breaks not tried: 1\./);
+  assert.match(report(0, [], ['ui test']), /tests that did not run: 1\.[^]*## Did not run[^]*- ui test/);
+  assert.doesNotMatch(report(0, []), /Not in the score/);
 });
 
 test('allows only this computer unless a host is named in full', () => {

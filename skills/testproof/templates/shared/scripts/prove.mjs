@@ -365,7 +365,13 @@ export function summarise(results) {
   };
 }
 
-export function toMarkdown({ summary, results, leftOut, excluded, unstable }) {
+export function toMarkdown({ summary, results, leftOut, excluded, notRun = [], unstable }) {
+  const unknown = [
+    ...(summary.notJudged > 0 ? [`breaks not judged: ${summary.notJudged}`] : []),
+    ...(leftOut.length > 0 ? [`breaks not tried: ${leftOut.length}`] : []),
+    ...(excluded.length > 0 ? [`failing tests: ${excluded.length}`] : []),
+    ...(notRun.length > 0 ? [`tests that did not run: ${notRun.length}`] : []),
+  ];
   const section = (title, lines) => (lines.length > 0 ? ['', `## ${title}`, '', ...lines] : []);
   const of = (verdict) => results.filter((result) => result.verdict === verdict);
   return [
@@ -373,7 +379,8 @@ export function toMarkdown({ summary, results, leftOut, excluded, unstable }) {
     '',
     summary.score === null
       ? '**No score:** no break could be judged.'
-      : `**Score: ${summary.score}%.** The tests noticed ${summary.caught} of ${summary.caught + summary.missed} breaks.`,
+      : `**Score: ${summary.score}%.** The tests noticed ${summary.caught} of ${summary.caught + summary.missed} judged breaks.`,
+    ...(unknown.length > 0 ? ['', `**Not in the score:** ${unknown.join(', ')}. See the lists below.`] : []),
     ...section(
       'Missed: the app was broken and every test stayed green',
       of('missed').flatMap((item) => [`- ${item.title}`, ...item.survived.map((id) => `  - passed: ${id}`)]),
@@ -397,6 +404,10 @@ export function toMarkdown({ summary, results, leftOut, excluded, unstable }) {
     ...section(
       'Left out: these tests did not pass before anything was broken',
       excluded.map((id) => `- ${id}`),
+    ),
+    ...section(
+      'Did not run: skipped, or a test they depend on failed',
+      notRun.map((id) => `- ${id}`),
     ),
     ...section(
       'Unstable: these tests failed at the end, with nothing broken',
@@ -435,6 +446,7 @@ async function main(options) {
     const baseline = await run({ inOrder: true });
     const passing = baseline.filter((test) => test.outcome === 'passed');
     const excluded = baseline.filter((test) => test.outcome === 'failed').map((test) => test.id);
+    const notRun = baseline.filter((test) => test.outcome === 'skipped').map((test) => test.id);
     if (passing.length === 0)
       throw new UsageError('No test passes when nothing is broken. Fix the suite first.');
     const traffic = assignTraffic(baseline, proxy.state.log);
@@ -489,7 +501,14 @@ async function main(options) {
     results = dropUnstable(results, unstable);
 
     const summary = summarise(results);
-    const report = { summary, results, leftOut: leftOut.map((item) => item.title), excluded, unstable };
+    const report = {
+      summary,
+      results,
+      leftOut: leftOut.map((item) => item.title),
+      excluded,
+      notRun,
+      unstable,
+    };
     mkdirSync('reports', { recursive: true });
     writeFileSync('reports/prove.json', `${JSON.stringify(report, null, 2)}\n`);
     writeFileSync('reports/prove.md', toMarkdown(report));

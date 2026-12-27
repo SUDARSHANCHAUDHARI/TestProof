@@ -99,7 +99,7 @@ export function testSection(run) {
   };
 }
 
-export function proofSection({ summary, results, leftOut = [], excluded = [], unstable = [] }) {
+export function proofSection({ summary, results, leftOut = [], excluded = [], notRun = [], unstable = [] }) {
   if (summary.score === null)
     return missing('Proof run', 'The proof run could not judge a single break.', 'npm run prove');
   const total = summary.caught + summary.missed;
@@ -108,6 +108,7 @@ export function proofSection({ summary, results, leftOut = [], excluded = [], un
   if (leftOut.length > 0) gaps.push(`${plural(leftOut.length, 'break')} not tried`);
   if (excluded.length + unstable.length > 0)
     gaps.push(`${plural(excluded.length + unstable.length, 'test')} not counted (failing or unstable)`);
+  if (notRun.length > 0) gaps.push(`${plural(notRun.length, 'test')} not run`);
   const partial = gaps.length > 0 ? ` Only a part: ${gaps.join(', ')}.` : '';
   return {
     title: 'Proof run',
