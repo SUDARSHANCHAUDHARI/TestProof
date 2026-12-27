@@ -10,6 +10,12 @@ bash scripts/verify.sh --static        # prettier, eslint (type-aware), tsc, aud
 ```
 All must pass. Lint/type errors in generated code are bugs in the generation: fix them, do not disable rules.
 
+The audit also reads the structure of the code and finds tests that cannot fail: `missing-await`,
+`unfinished-assertion`, `constant-assertion`, `always-true-assertion`, `swallowed-assertion` (errors), and
+`conditional-assertion`, `weak-assertion`, `test-without-assertion` (warnings). It uses the TypeScript of the project;
+without it the output says these checks were skipped.
+To accept a finding: `// audit-ignore: <why>` on its line or on a comment line above. Without a reason it does not count.
+
 ## Gate 2: behaviour (after implementing a flow)
 
 ```bash

@@ -49,7 +49,7 @@ Do not ask for passwords in the chat: the user puts them in `.env` after scaffol
 Do NOT scaffold over an existing suite. Instead:
 1. Read `package.json`, the runner config, `tsconfig.json`, the lint config, a few specs and page objects.
 2. Run the audit against it: `node <skill-dir>/templates/shared/scripts/audit.mjs --root <project>` (it only
-   reads the project; use a temp copy when the skill reached you only as text). For a Selenium/Cypress/WebdriverIO suite, run
+   reads the project; use a temp copy, together with `audit-structure.mjs`, when the skill reached you only as text). For a Selenium/Cypress/WebdriverIO suite, run
    `scripts/legacy-inventory.mjs` instead and follow references/migration.md.
 3. Run its checks/tests to get a baseline (what passes, what is flaky).
 4. Report the gaps (prioritised), agree with the user what to change, then copy only the useful pieces
