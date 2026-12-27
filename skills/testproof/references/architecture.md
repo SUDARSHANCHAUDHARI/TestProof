@@ -39,7 +39,7 @@ tests/setup/                auth.setup.ts (logs in once per role, saves storageS
 tests/ui/  tests/api/  tests/e2e/   specs grouped by area, then by feature
 tests/a11y/  tests/visual/  tests/unit/   accessibility scans, screenshot tests (Docker only), pure-logic tests
 docs/requirements.csv       requirement ids for the traceability matrix
-scripts/                    verify.sh, audit.mjs, audit-structure.mjs, prove.mjs, prove-proxy.mjs, triage.mjs, flakes.mjs, test-results.mjs, trace-matrix.mjs, openapi-gen.mjs, visual.sh
+scripts/                    verify.sh, audit.mjs, audit-structure.mjs, prove.mjs, prove-proxy.mjs, triage.mjs, flakes.mjs, test-results.mjs, evidence.mjs, trace-matrix.mjs, openapi-gen.mjs, visual.sh
 ```
 
 ## Jest + Axios project (api)

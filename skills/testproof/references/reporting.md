@@ -27,6 +27,23 @@ Make reports useful:
 | `jest-html-reporters` | `reports/html/index.html` |
 | `allure-jest` (optional) | `allure-results/` via `testEnvironment: 'allure-jest/node'` |
 
+## Evidence report
+
+One page for people who do not read test output: what is proven, what is not.
+
+```bash
+npm run verify; npm run prove; npm run flakes; npm run evidence    # writes reports/evidence.html
+```
+
+- Sections: quality gate, last test run, proof run, requirements, code audit, flake history.
+- "Proven" needs fresh evidence in every section and no findings. Missing evidence, a part of a run, or evidence older
+  than the code gives "Not fully proven". A failed gate or test, an audit error, a failing requirement or a P1
+  requirement without a test gives "Not ready".
+- It works offline, has no scripts, and leaves out error messages, because they may hold data from the app. Test names
+  and requirement titles are shown, so check those before sending the page outside the team.
+- "Last test run" is whatever ran last. After running a single file it shows only those tests, so run `npm run verify` first.
+- It only reports and never fails a build. `verify.sh` is the gate.
+
 ## Allure
 
 - Allure 3 CLI is the npm package `allure` (no Java): `npx allure generate ./allure-results -o allure-report`,

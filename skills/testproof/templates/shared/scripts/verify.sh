@@ -12,7 +12,7 @@
 #   --grep PATTERN    limit test runs (Playwright --grep / Jest -t)
 #   --strict          lint/audit warnings and TODO(adapt) markers fail the gate
 #
-# Exit code 0 only when every executed step passed.
+# Exit code 0 only when every executed step passed. The result is also saved in reports/gates.json.
 set -uo pipefail
 
 PROJECT_DIR=""
@@ -59,7 +59,7 @@ AUDIT="scripts/audit.mjs"
 
 if [[ -t 1 ]]; then B=$'\e[1m'; G=$'\e[32m'; R=$'\e[31m'; Y=$'\e[33m'; D=$'\e[2m'; N=$'\e[0m'; else B=""; G=""; R=""; Y=""; D=""; N=""; fi
 
-NAMES=(); RESULTS=(); TIMES=()
+NAMES=(); RESULTS=(); TIMES=(); STATES=()
 FAILED=0
 
 step() {
@@ -68,15 +68,19 @@ step() {
   echo "${B}▶ ${name}${N} ${D}($*)${N}"
   local start=$SECONDS
   if "$@"; then
-    RESULTS+=("${G}PASS${N}")
+    RESULTS+=("${G}PASS${N}"); STATES+=("pass")
   else
-    RESULTS+=("${R}FAIL${N}"); FAILED=1
+    RESULTS+=("${R}FAIL${N}"); STATES+=("fail"); FAILED=1
   fi
   NAMES+=("$name"); TIMES+=("$((SECONDS - start))s")
 }
 
 note() {
-  NAMES+=("$1"); RESULTS+=("$2"); TIMES+=("-")
+  local state=pass
+  if [[ "$2" == *LEFT* ]]; then
+    if [[ $STRICT -eq 1 ]]; then state=fail; else state=open; fi
+  fi
+  NAMES+=("$1"); RESULTS+=("$2"); TIMES+=("-"); STATES+=("$state")
 }
 
 ensure_deps() {
@@ -143,6 +147,25 @@ fi
 if [[ "$MODE" == "full" || "$MODE" == "stability" ]]; then
   step "Stability (x${REPEAT}, no retries)" run_stability
 fi
+
+# The same result for evidence.mjs. The names above hold no quotes, so they are safe in JSON.
+save_result() {
+  local i seconds separator="" passed=true limited=false
+  [[ $FAILED -eq 0 ]] || passed=false
+  [[ -z "$GREP" ]] || limited=true
+  mkdir -p reports
+  {
+    printf '{"mode":"%s","limited":%s,"passed":%s,"steps":[' "$MODE" "$limited" "$passed"
+    for i in "${!NAMES[@]}"; do
+      seconds="${TIMES[$i]%s}"
+      [[ "$seconds" == "-" ]] && seconds=null
+      printf '%s{"name":"%s","result":"%s","seconds":%s}' "$separator" "${NAMES[$i]}" "${STATES[$i]}" "$seconds"
+      separator=","
+    done
+    printf ']}\n'
+  } > reports/gates.json
+}
+save_result
 
 echo ""
 echo "${B}Summary${N}"

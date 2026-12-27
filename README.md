@@ -29,6 +29,7 @@ Then ask for what you need:
 - "Which of my tests can never fail?": reads the code and finds missing `await`, assertions that are always true,
   dropped errors and checks that may be skipped
 - "Which requirements have no test?"
+- "Show me the evidence": one HTML page with every result, and what is missing or outdated
 - "Review my tests": a read-only review with fixes and a scorecard
 
 ## Try the proof run
