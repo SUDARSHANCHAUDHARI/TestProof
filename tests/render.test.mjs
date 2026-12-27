@@ -134,3 +134,16 @@ test('each test file belongs to one project, whatever folder the project is in',
       assert.ok(matches[0].startsWith(`inTests('${folders}'`), `${path}: ${matches[0]}`);
     }
 });
+
+test('API request contexts start without the browser session', () => {
+  const dir = tempDir('session');
+  const { code, out } = scaffold(dir, ['--type', 'ui-api']);
+  assert.equal(code, 0, out);
+  let contexts = 0;
+  for (const file of allFiles(dir).filter((name) => name.endsWith('.ts')))
+    for (const [, options] of readFileSync(file, 'utf8').matchAll(/request\.newContext\(([\s\S]*?)\);/g)) {
+      contexts += 1;
+      assert.match(options, /storageState: \{ cookies: \[\], origins: \[\] \}/, file);
+    }
+  assert.equal(contexts, 3);
+});

@@ -57,7 +57,11 @@ test.describe('Users API', () => {
   // @if auth
 
   test('rejects requests without a token', async ({ playwright }) => {
-    const anonymous = await playwright.request.newContext({ baseURL: env.API_URL });
+    // Empty session: otherwise Playwright adds the cookies of the signed-in browser session.
+    const anonymous = await playwright.request.newContext({
+      baseURL: env.API_URL,
+      storageState: { cookies: [], origins: [] },
+    });
     try {
       const response = await anonymous.get('users');
 
