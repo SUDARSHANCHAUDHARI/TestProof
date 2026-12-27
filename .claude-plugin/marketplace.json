@@ -9,7 +9,6 @@
       "name": "testproof",
       "source": "./",
       "description": "Build, migrate, triage and review Playwright and Jest test suites, with quality gates that check every result.",
-      "version": "0.1.0",
       "category": "testing",
       "author": {
         "name": "SUDARSHANCHAUDHARI"

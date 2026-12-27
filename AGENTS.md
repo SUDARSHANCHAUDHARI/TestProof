@@ -16,8 +16,8 @@
 - Everything in `skills/testproof/templates/` is copied into other people's projects. Keep it generic.
 - Scripts under `templates/` have no dependencies beyond what a generated project installs.
 - The checklist in `skills/test-reviewer/SKILL.md` and `agents/testproof-reviewer.md` must stay the same.
-- The version is in `package.json`, `plugin.json`, `marketplace.json` and both `SKILL.md` files. Change all of
-  them together; a test compares them.
+- The version is in `package.json` and both `SKILL.md` files. Change all of them together; a test compares them.
+- Never add `version` to `plugin.json` or `marketplace.json`: installed copies would stop updating.
 - `prove.mjs` may only reach this computer unless the user names another host. Never loosen that.
 - Keep the original copyright notice in `LICENSE`.
 - Verify actual files before claiming repo state, config or counts.
