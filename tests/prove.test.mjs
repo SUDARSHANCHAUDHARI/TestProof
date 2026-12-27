@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
+import vm from 'node:vm';
 import { TEMPLATES, tempDir } from './helpers.mjs';
 
 const SCRIPT = join(TEMPLATES, 'shared', 'scripts', 'prove.mjs');
@@ -109,6 +110,36 @@ test('the report says next to the score what the score leaves out', () => {
   assert.match(report(27, ['x']), /2 of 2 judged breaks\.\n\n\*\*Not in the score:\*\* breaks not judged: 27, breaks not tried: 1\./);
   assert.match(report(0, [], ['ui test']), /tests that did not run: 1\.[^]*## Did not run[^]*- ui test/);
   assert.doesNotMatch(report(0, []), /Not in the score/);
+});
+
+test('calls to an address the page builds itself still go through the proxy', async () => {
+  const proxy = await startProxies([origin]);
+  try {
+    const html = await (await fetch(proxy.urlFor(origin))).text();
+    const sent = [];
+    class XMLHttpRequest {
+      open(method, address) {
+        sent.push(String(address));
+      }
+    }
+    const window = {
+      addEventListener() {},
+      fetch: async (address, init) => sent.push(`${init?.method ?? 'GET'} ${address} ${init?.body ? Buffer.from(init.body) : ''}`.trim()),
+    };
+    const location = new URL(`${proxy.urlFor(origin)}/page`);
+    vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1], { window, location, URL, Request, XMLHttpRequest });
+    await window.fetch(`${origin}/items?x=1`);
+    await window.fetch(new Request(`${origin}/items`, { method: 'POST', body: 'one' }));
+    await window.fetch('/items');
+    await window.fetch('https://example.com/a');
+    new XMLHttpRequest().open('GET', `${origin}/items`);
+    const local = proxy.urlFor(origin);
+    assert.deepEqual(sent, [
+      `GET ${local}/items?x=1`, `POST ${local}/items one`, 'GET /items', 'GET https://example.com/a', `${local}/items`,
+    ]);
+  } finally {
+    proxy.close();
+  }
 });
 
 test('allows only this computer unless a host is named in full', () => {

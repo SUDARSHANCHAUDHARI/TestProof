@@ -127,9 +127,37 @@ function clickProbe(clickPath, dead) {
   );
 }
 
-function withProbe(html, dead) {
+/**
+ * Sends the calls of the page to the proxies. An address that the app puts together while it runs, e.g. from a
+ * fixed port, is not in the text that the proxy rewrites. Runs inside the page.
+ */
+function routeCalls(routes) {
+  const local = (address) => {
+    if (!URL.canParse(address, location.href)) return address;
+    const { origin, href } = new URL(address, location.href);
+    return routes[origin] ? routes[origin] + href.slice(origin.length) : address;
+  };
+  const realFetch = window.fetch;
+  window.fetch = async (input, init) => {
+    if (!(input instanceof Request)) return realFetch.call(window, local(input), init);
+    const address = local(input.url);
+    if (address === input.url) return realFetch.call(window, input, init);
+    // Read first: a body that is still a stream cannot be sent on over HTTP/1.1.
+    const body = ['GET', 'HEAD'].includes(input.method) ? undefined : await input.arrayBuffer();
+    const { method, headers, credentials, cache, redirect, signal, keepalive } = input;
+    const copy = { method, headers, body, credentials, cache, redirect, signal, keepalive };
+    return realFetch.call(window, address, { ...copy, ...init });
+  };
+  const realOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function open(method, address, ...rest) {
+    return realOpen.call(this, method, local(address), ...rest);
+  };
+}
+
+function withProbe(html, dead, routes) {
   const deadJson = JSON.stringify(dead ?? null).replace(/</g, '\\u003c');
-  const script = `<script>(${clickProbe})(${JSON.stringify(CLICK_PATH)}, ${deadJson})</script>`;
+  const calls = `(${routeCalls})(${JSON.stringify(routes)});`;
+  const script = `<script>${calls}(${clickProbe})(${JSON.stringify(CLICK_PATH)}, ${deadJson})</script>`;
   // Before everything else, so no script of the app can register a click handler first.
   const page = html.replace(/\sintegrity=("[^"]*"|'[^']*')/gi, '');
   return /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (tag) => tag + script) : script + page;
@@ -272,6 +300,7 @@ export async function startProxies(origins, { canWrite = () => false } = {}) {
       content = withProbe(
         content,
         active?.kind === 'dead-button' && active.origin === origin ? active : null,
+        Object.fromEntries(toProxy),
       );
       delete outgoing['content-security-policy'];
       delete outgoing['content-security-policy-report-only'];
