@@ -3,8 +3,7 @@
 Senior-level test automation with evidence, for Playwright + TypeScript and Jest + Axios: build a suite, migrate an
 old one, triage red runs, and review test code.
 
-This is the edition for the Claude plugin directory. It holds guides, commands and a read-only reviewer only. It
-contains no programs. Claude writes the files and runs your project's own tools, under your
+This edition holds guides, commands and a read-only reviewer. Claude does the work by following them, under your
 permission settings.
 
 ## What is in it
@@ -14,7 +13,7 @@ permission settings.
 - Agent: [`testproof-reviewer`](agents/testproof-reviewer.md)
 - Commands:
 
-| Command | What it does here |
+| Command | What it does |
 |---|---|
 | `/testproof:setup` | Claude writes a test project, or extends yours |
 | `/testproof:migrate` | Move a Selenium, Cypress, WebdriverIO or Protractor suite to Playwright |
@@ -24,27 +23,15 @@ permission settings.
 | `/testproof:review` | Review the tests |
 | `/testproof:evidence` | Summarise the latest results on one page |
 
-## What this edition leaves out
+## Limits
 
-The full plugin has programs that this edition does not:
+- Claude writes the test files by hand, and reads results and writes the summaries itself. No check here is an
+  automatic gate.
+- The break check is manual and covers only what you try.
+- Tests that cannot fail are found by reading, not by a tool.
 
-- The project templates and the generator. Here Claude writes the files by hand.
-- The scored proof run with its local proxy and write blocking. Here the break check is manual and covers only what
-  you try.
-- The code audit for tests that cannot fail. Here Claude looks for them by reading.
-- The triage, flake history, requirements matrix, HTML evidence page and OpenAPI generator scripts. Here Claude does
-  the reading and writes the summaries; nothing of that is a gate that runs on its own.
-- The application explorer, the legacy inventory, the visual test runner and the demo app.
-
-## The full plugin
-
-The full TestProof is on GitHub: see the
-[project page](https://github.com/SUDARSHANCHAUDHARI/TestProof). Use one of the two editions, not both:
-they share the name `testproof`.
-
-## Requirements
-
-Claude Code, Node.js for your test project, and Docker only for visual tests.
+A larger edition with its own tools is on the
+[project page](https://github.com/SUDARSHANCHAUDHARI/TestProof). Use one of the two, not both: they share a name.
 
 ## Data
 
@@ -52,14 +39,12 @@ Claude Code, Node.js for your test project, and Docker only for visual tests.
   personal data, so use test accounts and test data.
 - **Stores:** tests, saved login sessions, reports, traces and screenshots, in your project until you delete them.
 - **Sends:** tests send requests to the app and services you configure. A pipeline you commit runs at your CI provider
-  and stores its reports there. New test tools, browsers and
-  container images come from their own providers, which see the request.
+  and stores its reports there. The [privacy policy](PRIVACY.md) lists every case.
 - **Publisher:** receives nothing.
 
-## Privacy and support
+## Support
 
-[Privacy policy](PRIVACY.md). Questions and bugs:
-[GitHub issues](https://github.com/SUDARSHANCHAUDHARI/TestProof/issues).
+Questions and bugs: [GitHub issues](https://github.com/SUDARSHANCHAUDHARI/TestProof/issues).
 
 ## License
 
