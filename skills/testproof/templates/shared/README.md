@@ -49,6 +49,7 @@ Mask the secret ones. Without them the tests fail in CI.
 | `npm run check` | Prettier check, ESLint, TypeScript, anti-pattern audit |
 | `npm run prove` | Breaks the app on purpose, one thing at a time, and lists the breaks no test noticed (`reports/prove.md`) |
 | `npm run triage` | Failures of the last run grouped by root cause, plus flaky tests |
+| `npm run flakes` | Adds the last run to the history and ranks the flaky tests, worst first (`reports/flakes.md`) |
 | `npm run trace` | Requirements coverage matrix (`docs/requirements.csv` + `@ID` test tags) |
 <!-- @if api -->
 | `npm run gen:api -- <spec>` | Generate zod schemas and the operation map from an OpenAPI spec |
@@ -96,6 +97,7 @@ src/config/         Validated environment configuration
 tests/              Specs, grouped by area
 docs/               requirements.csv for the traceability matrix
 scripts/            verify.sh (quality gate), audit.mjs + audit-structure.mjs (anti-patterns, tests that cannot fail), triage.mjs (failure triage),
+                    flakes.mjs (flake history), test-results.mjs (reads the result files for both),
                     prove.mjs + prove-proxy.mjs (do the tests notice a broken app?),
                     trace-matrix.mjs (requirements coverage)<!-- @if api -->, openapi-gen.mjs (contract generation)<!-- @endif --><!-- @if visual -->, visual.sh (Docker screenshots)<!-- @endif -->
 ```

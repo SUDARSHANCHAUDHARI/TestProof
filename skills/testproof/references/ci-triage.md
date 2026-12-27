@@ -44,6 +44,16 @@ A test is flaky when the same code passes and fails. Prove it, then fix it:
 npx playwright test <file> --repeat-each 20 --retries 0 --workers 4    # reproduce under parallel load
 npm run test:stability                                                  # whole suite x5, no retries
 ```
+Which one to fix first? `npm run flakes` after each test run adds the run to `reports/history.jsonl` and ranks the flaky
+tests by bad runs (`reports/flakes.md`). It keeps the last 100 runs and tells flaky tests from broken ones: a test that
+passed and now fails is broken. Fail and pass on the same commit counts as flaky only when nothing was uncommitted.
+
+`reports/` is not in git, so a CI machine starts without a history. Either keep `reports/history.jsonl` in the CI cache,
+or download the result files of the last runs and pass them, oldest first:
+```bash
+node scripts/flakes.mjs run1/results.json run2/results.json run3/results.json --history ci-history.jsonl
+```
+
 Usual causes, in order: shared data between tests (unique data from builders), asserting before the app
 settled (use web-first assertions on the final state), order dependency (run the file alone and shuffled with
 `--fully-parallel`), animations and time (`clock` API), third-party calls (route them), session expiry under
