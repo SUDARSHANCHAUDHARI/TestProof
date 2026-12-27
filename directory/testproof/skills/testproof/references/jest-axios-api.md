@@ -22,7 +22,8 @@ status + schema and returns typed data; created ids are tracked and removed in `
 expect(response).toHaveStatus(201);            // failure shows METHOD URL, expected/actual status and body
 expect(response.data).toMatchSchema(UserSchema); // failure lists every mismatching field path
 ```
-Typed through `declare module 'expect'` in `tests/support/matchers.d.ts`; tests import from `@jest/globals`.
+Typed through `declare module 'expect'` in `tests/support/matchers.d.ts`; tests import `describe`, `it` and `expect` from
+Jest's globals module instead of relying on ambient names.
 
 ## Structure of a test file
 
@@ -43,12 +44,12 @@ describe('Orders API', () => {
 
 ## Runner configuration (jest.config.mjs)
 
-- `@swc/jest` transform: fast, strips types; a separate `typecheck` script does the type checking.
+- SWC as the transform: fast, strips types; type checking is a separate step (`typecheck`).
 - `moduleNameMapper` mirrors the tsconfig `paths` aliases (keep them in sync).
 - `testTimeout: 30_000`; `maxWorkers: 2` in CI (APIs often rate-limit), `50%` locally.
-- Reporters: default + `jest-junit` (CI test tab) + `jest-html-reporters` (human-readable report); Allure via
-  `testEnvironment: 'allure-jest/node'` when chosen.
-- Stability: run the suite several times from a script; there is no built-in repeat in Jest.
+- Reporters: default, a JUnit file (CI test tab) and an HTML report for people; Allure's Jest environment when
+  chosen.
+- Stability: run the suite several times in a row; there is no built-in repeat in Jest.
 
 ## Endpoint checklist
 

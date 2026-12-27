@@ -18,7 +18,7 @@ Rules:
 - Tests never build URLs, SQL, selectors or raw requests themselves: they call the layer below.
 - Lower layers never import tests or fixtures.
 - No "utils" dumping ground: a helper belongs to the layer it serves.
-- Path aliases (`@pages/*`, `@api/*`, `@fixtures`) instead of `../../..` imports.
+- Path aliases (`@pages`, `@api`, `@fixtures`) instead of `../../..` imports.
 
 ## Playwright project (ui / ui-api)
 

@@ -39,7 +39,7 @@ The full plugin has programs that this edition does not:
 ## The full plugin
 
 The full TestProof is on GitHub: see the
-[package documentation](https://github.com/SUDARSHANCHAUDHARI/TestProof#readme). Use one of the two editions, not both:
+[project page](https://github.com/SUDARSHANCHAUDHARI/TestProof). Use one of the two editions, not both:
 they share the name `testproof`.
 
 ## Requirements
@@ -52,8 +52,8 @@ Claude Code, Node.js for your test project, and Docker only for visual tests.
   personal data, so use test accounts and test data.
 - **Stores:** tests, saved login sessions, reports, traces and screenshots, in your project until you delete them.
 - **Sends:** tests send requests to the app and services you configure. A pipeline you commit runs at your CI provider
-  and stores its reports there. Adding test tools to your project downloads them from package and
-  container registries.
+  and stores its reports there. New test tools, browsers and
+  container images come from their own providers, which see the request.
 - **Publisher:** receives nothing.
 
 ## Privacy and support
