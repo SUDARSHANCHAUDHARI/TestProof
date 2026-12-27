@@ -1,0 +1,15 @@
+{
+  "name": "testproof",
+  "displayName": "TestProof",
+  "description": "Guides, commands and a read-only reviewer to build, migrate, triage and review Playwright and Jest test suites, with quality gates that Claude works through. Covers multi-role and MFA login, OpenAPI contract tests, visual and accessibility suites, and requirements traceability.",
+  "author": {
+    "name": "SUDARSHANCHAUDHARI",
+    "url": "https://github.com/SUDARSHANCHAUDHARI"
+  },
+  "homepage": "https://github.com/SUDARSHANCHAUDHARI/TestProof",
+  "repository": "https://github.com/SUDARSHANCHAUDHARI/TestProof",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/SUDARSHANCHAUDHARI/TestProof/blob/main/directory/testproof/PRIVACY.md",
+  "supportUrl": "https://github.com/SUDARSHANCHAUDHARI/TestProof/issues",
+  "keywords": ["accessibility", "api-testing", "jest", "openapi", "playwright", "qa", "test-automation", "typescript"]
+}
