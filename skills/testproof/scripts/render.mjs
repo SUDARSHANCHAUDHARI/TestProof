@@ -18,7 +18,7 @@ const MANIFEST = {
   'playwright/auth': 'src/auth/login.ts:9aa9cda9 src/auth/session.ts:431183b1 src/auth/totp.ts:d4d789a9 src/config/roles.ts:9f3935de tests/setup/auth.setup.ts:a8d41c63 tests/unit/totp.spec.ts:bd6b82d0',
   'playwright/api': 'src/api/BaseApi.ts:dd80304f src/api/UsersApi.ts:60632b46 src/api/auth.ts:71b54662 src/api/responses.ts:c532a210 tests/api/users.api.spec.ts:5c91cf00',
   'playwright/e2e': 'tests/e2e/user-journey.spec.ts:06201d6f',
-  'playwright/visual': 'scripts/visual.sh:318808b9 tests/visual/pages.spec.ts:e65a6aa4',
+  'playwright/visual': 'scripts/visual.sh:c8d2f8a5 tests/visual/pages.spec.ts:e65a6aa4',
   'playwright/a11y': 'tests/a11y/key-pages.spec.ts:ee2b0db1 tests/a11y/known-violations.ts:88886c12',
   'jest/core': 'eslint.config.mjs:55528175 jest.config.mjs:9a3f860a src/clients/HttpClient.ts:cb36fbba src/services/AuthService.ts:4eaebf30 src/services/BaseService.ts:557adcf6 src/services/UsersService.ts:bcae97dd src/utils/poll.ts:4b778637 tests/api/users.test.ts:894705b2 tests/support/api.ts:d22bd95e tests/support/jest.setup.ts:ba2e662a tests/support/matchers.d.ts:067d277b tsconfig.json:18168678',
   'api-common': 'scripts/openapi-gen.mjs:ba26ab89 src/schemas/auth.schema.ts:d25f609e src/schemas/user.schema.ts:a80882cf src/utils/schema.ts:78e7b968',
@@ -53,23 +53,23 @@ function parse(argv) {
   if (!['plan', 'build'].includes(command)) fail('Usage: node render.mjs plan|build --type ui|ui-api|api [options]', 2);
   const given = {};
   for (let i = 0; i < rest.length; i++) {
-    const [key, inline] = rest[i].replace(/^--/, '').split(/=(.*)/s, 2);
+    const [option, inline] = rest[i].replace(/^--/, '').split(/=(.*)/s, 2);
     if (!rest[i].startsWith('--')) fail(`Unexpected argument "${rest[i]}"`, 2);
-    if (BOOLEAN.has(key)) given[key] = true;
-    else if (key in DEFAULTS || key === 'type' || key === 'name') {
+    if (BOOLEAN.has(option)) given[option] = true;
+    else if (option in DEFAULTS || option === 'type' || option === 'name') {
       const value = inline ?? rest[++i];
-      if (value === undefined || value.startsWith('--')) fail(`--${key} needs a value`, 2);
-      given[key] = value;
-    } else fail(`Unknown option --${key}`, 2);
+      if (value === undefined || value.startsWith('--')) fail(`--${option} needs a value`, 2);
+      given[option] = value;
+    } else fail(`Unknown option --${option}`, 2);
   }
   if (!given.type) fail('--type is required (ui | ui-api | api)', 2);
-  if (given.type === 'api') for (const key of UI_ONLY) if (key in given) fail(`--${key} applies to UI projects only`, 2);
-  if (given.auth === 'no') for (const key of AUTH_ONLY) if (key in given) fail(`--${key} needs --auth yes`, 2);
+  if (given.type === 'api') for (const option of UI_ONLY) if (option in given) fail(`--${option} applies to UI projects only`, 2);
+  if (given.auth === 'no') for (const option of AUTH_ONLY) if (option in given) fail(`--${option} needs --auth yes`, 2);
   const options = { ...DEFAULTS, ...given };
   options.name ??= basename(resolve(options.dir));
-  for (const [key, valid] of Object.entries(CHOICES)) if (!valid.includes(options[key])) fail(`Invalid --${key} "${options[key]}". Valid: ${valid.join(', ')}`, 2);
+  for (const [option, valid] of Object.entries(CHOICES)) if (!valid.includes(options[option])) fail(`Invalid --${option} "${options[option]}". Valid: ${valid.join(', ')}`, 2);
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(options.name)) fail(`Invalid --name "${options.name}" (a-z, 0-9, . _ -)`, 2);
-  for (const key of ['base-url', 'api-url']) if (!/^https?:\/\/\S+$/.test(options[key])) fail(`--${key} must be an http(s) URL`, 2);
+  for (const option of ['base-url', 'api-url']) if (!/^https?:\/\/\S+$/.test(options[option])) fail(`--${option} must be an http(s) URL`, 2);
   options.roleList = [...new Set(options.roles.split(',').map((role) => role.trim()).filter(Boolean))];
   for (const role of options.roleList) if (!/^[a-z][a-z0-9]*$/.test(role)) fail(`Invalid role "${role}" (e.g. user,admin)`, 2);
   options.mfaList = { yes: options.roleList, no: [] }[options.mfa] ?? options.mfa.split(',').map((role) => role.trim());

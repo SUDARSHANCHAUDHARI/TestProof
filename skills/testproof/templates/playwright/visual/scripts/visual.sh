@@ -3,10 +3,11 @@
 # version, so screenshots are identical locally and in CI.
 #   scripts/visual.sh             compare against the baselines
 #   scripts/visual.sh --update    write new baselines (review them before committing)
-# Extra arguments go to `playwright test`. A local app must be reachable from the container:
-# use http://host.docker.internal:<port> as BASE_URL.
+# Extra arguments go to `playwright test`. A local app must be reachable from the container: in BASE_URL,
+# use Docker's name for this computer (host.docker.internal) instead of localhost, with the app's port.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+PROJECT_DIR=$(pwd)
 
 VERSION=$(node -p "require('@playwright/test/package.json').version")
 IMAGE="mcr.microsoft.com/playwright:v${VERSION}-noble"
@@ -31,4 +32,4 @@ ENV_ARGS=(-e VISUAL=1)
 while IFS= read -r name; do ENV_ARGS+=(-e "$name"); done < <(compgen -e | grep -E '^(CI|BASE_URL|API_URL|TEST_[A-Z0-9_]+|DATABASE_URL)$' || true)
 
 echo "Visual tests in ${IMAGE}"
-docker run --rm --ipc=host "${ENV_ARGS[@]}" -v "$PWD":/work -w /work "$IMAGE" npx playwright test "${ARGS[@]}" "$@"
+docker run --rm --ipc=host "${ENV_ARGS[@]}" -v "$PROJECT_DIR":/work -w /work "$IMAGE" npx playwright test "${ARGS[@]}" "$@"
