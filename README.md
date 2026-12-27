@@ -23,8 +23,27 @@ Then ask for what you need:
 - "Move my Cypress tests to Playwright"
 - "Why is my CI run red?": groups failures by cause and finds flaky tests
 - "Generate contract tests from this OpenAPI spec"
+- "Do my tests catch real bugs?": breaks the app on purpose, one thing at a time, and lists the breaks
+  no test noticed
 - "Which requirements have no test?"
 - "Review my tests": a read-only review with fixes and a scorecard
+
+## Try the proof run
+
+`demo/` is a small shop with good tests and weak tests:
+
+```
+cd demo
+npm install
+npx playwright install chromium
+npm run prove:good
+npm run prove:weak
+```
+
+Both sets of tests are green on the working shop. The weak ones stay green on a broken one too.
+
+It runs only against your own computer unless you name another host, and it blocks writes while
+something is broken. Never point it at production.
 
 ## Credits
 

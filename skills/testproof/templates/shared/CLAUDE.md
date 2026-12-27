@@ -78,6 +78,7 @@ Run every command from the project root<!-- @if pw --> (from elsewhere Playwrigh
 - `npx jest tests/<area>/<file>.test.ts`: one file; `-t @smoke`: smoke only
 <!-- @endif -->
 - `npm run check`: format check + lint + typecheck + anti-pattern audit
+- `npm run prove`: break the app on purpose and list the breaks no test noticed (local app only; a test environment needs `-- --allow-host <host>`, never production)
 - `npm run triage`: group the failures of the last run by root cause and list flaky tests (reads `reports/`)
 - `npm run trace`: requirements coverage matrix from the `@ID` tags (`reports/traceability.md`)
 <!-- @if api -->
