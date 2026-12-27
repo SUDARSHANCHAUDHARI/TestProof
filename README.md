@@ -151,7 +151,6 @@ TestProof/
 ├── scripts/update-manifest.mjs  # Updates the template list
 ├── tests/                       # npm test
 ├── install.sh                   # Install without the plugin system
-├── CHANGELOG.md
 ├── DOCUMENTATION.md
 ├── SECURITY.md
 └── LICENSE
