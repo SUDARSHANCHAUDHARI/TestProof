@@ -46,6 +46,15 @@ both: they share the name `testproof`.
 
 Claude Code, Node.js for your test project, and Docker only for visual tests.
 
+## Data
+
+- **Reads:** your project, test results, the app under test and, if you set it up, its test database. These can contain
+  personal data, so use test accounts and test data.
+- **Stores:** tests, saved login sessions, reports, traces and screenshots, in your project until you delete them.
+- **Sends:** tests send requests to the app and services you configure. A pipeline you commit runs at your CI provider
+  and stores its reports there. Installing test tools downloads them from package and container registries.
+- **Publisher:** receives nothing.
+
 ## Privacy and support
 
 [Privacy policy](PRIVACY.md). Questions and bugs:
