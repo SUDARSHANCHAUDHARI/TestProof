@@ -3,9 +3,9 @@ description: Rank the flaky tests, worst first, from the result files of past ru
 argument-hint: "[result files, oldest first]"
 ---
 
-Find the flaky test to fix first. What the user gave: $ARGUMENTS
+Find the flaky test to fix first.
 
-Read "Flaky tests" in `${CLAUDE_PLUGIN_ROOT}/skills/testproof/references/ci-triage.md`.
+Load the `testproof` skill and read "Flaky tests" in its CI triage guide.
 
 1. Read the result files the user named, oldest first, or the ones in the project's `reports/` folder. This edition
    keeps no run history of its own.

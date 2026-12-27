@@ -18,8 +18,8 @@ page.getByRole('button', { name: 'Accept' }).or(page.getByRole('button', { name:
 ```
 Use `.first()` / `.nth()` only when order IS the behaviour (e.g. "newest item is on top").
 
-Verify locators against the real app before using them: Playwright MCP browser snapshot, `playwright codegen <url>`,
-or the locator picker in UI mode (`playwright test --ui`). Never invent a locator.
+Verify locators against the real app before using them: Playwright MCP browser snapshot, the Playwright code
+generator, or the locator picker in UI mode. Never invent a locator.
 
 ## 2. Waiting: let Playwright do it
 
@@ -128,8 +128,8 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
 
 - A setup project logs in once and saves `storageState`; browser projects depend on it.
 - Faster: log in via API in setup, then `context.addCookies()` / set localStorage, then save the state.
-- Several roles: one storage file per role (`.auth/admin.json`, `.auth/viewer.json`) and
-  `test.use({ storageState: '.auth/admin.json' })` per file/describe.
+- Several roles: one storage file per role (for example admin and viewer) and
+  `test.use({ storageState: adminState })` per file/describe.
 - Tests of the login itself opt out: `test.use({ storageState: { cookies: [], origins: [] } })`.
 - Session lifetime: `storageState` saves each cookie's absolute expiry time. The setup project logs in fresh at
   the start of every run, so this only bites when a run outlives the session (long suites, many repeats,
@@ -139,7 +139,7 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
   runs, or get a longer session in the test environment. Rewriting the cookie to a browser-session cookie
   (`expires: -1`) only helps when the app checks the session in the browser; a server ends its session anyway,
   so on most apps that just turns the symptom into 401s.
-- `.auth/` is git-ignored: it contains live session tokens.
+- The folder with saved sessions is git-ignored: it contains live session tokens.
 
 ## 7. Network control
 
@@ -150,7 +150,7 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
   ```
 - Modify a real response: `const response = await route.fetch(); await route.fulfill({ response, json: {...} })`.
 - Block noise (analytics, chat widgets) to speed up and stabilise: `page.route(/analytics|hotjar/, (r) => r.abort())`.
-- Time-dependent UI: `await page.clock.install({ time: new Date('2025-01-01T10:00:00Z') })`.
+- Time-dependent UI: `await page.clock.setFixedTime(new Date('2025-01-01T10:00:00Z'))`.
 - Do not mock the system under test in E2E tests; mocking is for isolating it from what you don't own.
 - Seed client-side state instead of clicking through setup (when the app keeps it in storage), as a fixture:
   ```ts
@@ -187,10 +187,10 @@ Fail any test whose page throws an uncaught exception: wrap the built-in `page` 
 
 ## 10. Debugging and flaky triage
 
-- Local: `playwright test --ui` (time travel), `--debug` (inspector), `--headed`, `PWDEBUG=1`.
-- Failures: open the trace (`playwright show-trace test-results/.../trace.zip`): DOM snapshot, network,
+- Local: UI mode (time travel), debug mode (inspector), or a visible browser.
+- Failures: open the trace in the Playwright trace viewer: DOM snapshot, network,
   console, each action. Diagnose from the trace before changing code.
-- Reproduce flakiness: `playwright test <file> --repeat-each=20 --workers=4 --retries=0`.
+- Reproduce flakiness: repeat the file 20 times with 4 workers and no retries.
 - Root causes, in order of frequency: missing `await` (lint catches it), non-unique locator, asserting before
   the app finished (use web-first/poll), shared or colliding data, animation/overlay, real app race (a bug: report it).
 - `retries` in CI are a safety net that reports flaky tests, never the fix.
@@ -203,6 +203,6 @@ Fail any test whose page throws an uncaught exception: wrap the built-in `page` 
 
 ## 12. Playwright test agents (optional)
 
-Playwright's `init-agents` command (with `--loop=claude`) adds planner / generator / healer agent definitions. They work well
-with this framework: the generator should be told to use the project's fixtures and page objects
+Playwright has its own planner, generator and healer test agents; its documentation describes the setup. They work
+well with this framework: the generator should be told to use the project's fixtures and page objects
 (say so in the project's guide), and healer fixes must still pass the quality gates and review.

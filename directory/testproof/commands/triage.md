@@ -3,9 +3,9 @@ description: Group the failures of a red test run by cause and say what to do ab
 argument-hint: "[result files or CI run]"
 ---
 
-Explain a red test run. What the user gave: $ARGUMENTS
+Explain a red test run.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/testproof/references/ci-triage.md` and follow "Working through a red run".
+Load the `testproof` skill and follow "Working through a red run" in its CI triage guide.
 
 1. Read the result files the user named, or the ones in the project's `reports/` folder. For a CI run, ask the user
    for its result files or download them into a new folder.

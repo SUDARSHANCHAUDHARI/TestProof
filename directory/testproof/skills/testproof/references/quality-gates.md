@@ -6,7 +6,7 @@ by hand. Say which kind it was.
 
 ## Gate 1: static (after setup, after every change)
 
-Run the project's `check` script (format check, type-aware lint, `tsc --noEmit`). All must pass. Lint or type errors
+Run the project's `check` script (format check, type-aware lint, type check). All must pass. Lint or type errors
 in code you wrote are your bugs: fix them, do not disable rules.
 
 Then search the tests by reading them for what the tools miss: assertions that are always true, assertions inside
@@ -14,9 +14,7 @@ a `catch` or an `if`, tests with no assertion, and `.only`.
 
 ## Gate 2: behaviour (after implementing a flow)
 
-```bash
-playwright test tests/<area>/<file>.spec.ts      # or: jest tests/<area>/<file>.test.ts
-```
+Run the new spec file on its own, then:
 - Read failures: Playwright trace / error context; Jest matcher output.
 - State the root cause before changing code. Classify: test bug, environment/data, or application bug.
 - Application bug: report it (title, steps, expected, actual, evidence) and pin it with a characterisation test
@@ -28,7 +26,8 @@ A test that stays green while the app is broken proves nothing. This is a manual
 scored or complete mutation run: say so in the report.
 
 **Safety first.** Only a test environment the user confirmed, never production. Tests still write what they always
-write. Make every break temporary, and check with `git diff` that none is left behind.
+write. Make every break temporary, and check the uncommitted changes at the end: none may
+be left behind.
 
 For one break at a time:
 1. Run the chosen test unchanged. It must pass, or the check means nothing.
@@ -51,11 +50,8 @@ an app bug: report it separately.
 
 ## Gate 4: stability (before calling it done)
 
-```bash
-playwright test                                        # all tests
-playwright test --repeat-each 3 --retries 0 --workers 4
-```
-Jest has no repeat option: run the suite three times. Any failure in any repetition = flaky = not done. Fix the cause
+Run all tests once. Then run every test three times with 4 workers and no retries: Playwright has a repeat option, Jest
+does not, so run that suite three times. Any failure in any repetition = flaky = not done. Fix the cause
 (data collision, non-unique locator, missing wait-for-condition, order dependency), never with a sleep or retries.
 
 ## Gate 5: self-review checklist
@@ -82,7 +78,7 @@ General
 
 ## Gate 6: independent review
 
-Run the `test-reviewer` skill on the diff (read-only, as a subagent when possible). Address every Blocker and Major
+Run the `test-reviewer` skill on the changes (a separate, read-only pass). Address every Blocker and Major
 finding, re-run Gate 4, and list in the final report which findings were fixed and which were consciously left (why).
 
 ## Final report format

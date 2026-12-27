@@ -4,9 +4,9 @@
 
 | Where | Reporters | Output |
 |---|---|---|
-| Local | `list` + `html` + `junit` + `json` | `playwright-report/` (`playwright show-report`); JUnit and JSON in `reports/` |
-| CI (sharded) | `list` + `blob` + `junit` + `json` | `blob-report/` per shard, merged with `playwright merge-reports --reporter html ./all-blob-reports`; `reports/junit.xml` for the CI test tab |
-| Optional | `allure-playwright` | `allure-results/` -> `allure generate ./allure-results -o allure-report` |
+| Local | `list` + `html` + `junit` + `json` | `playwright-report/`; JUnit and JSON in `reports/` |
+| CI (sharded) | `list` + `blob` + `junit` + `json` | `blob-report/` per shard, merged into one HTML report; `reports/junit.xml` for the CI test tab |
+| Optional | `allure-playwright` | `allure-results/`, turned into a report by the Allure tool |
 
 Make reports useful:
 - `test.step('add product to cart', async () => {...})`: readable steps in HTML/Allure.
@@ -40,8 +40,7 @@ A short page for people who do not read test output, written by Claude from the 
 
 ## Allure
 
-- Allure 3 CLI is the npm package `allure` (no Java): `allure generate ./allure-results -o allure-report`, then
-  `allure open allure-report`. (Allure 2 needs Java and `allure-commandline`.)
+- Allure 3 runs on Node.js; Allure 2 needs Java. Generate the report from `allure-results/`, then open it.
 - History/trends need the previous report's `history/` folder copied into `allure-results/` before generating
   (store it as a CI artifact or on GitHub Pages / GitLab Pages).
 

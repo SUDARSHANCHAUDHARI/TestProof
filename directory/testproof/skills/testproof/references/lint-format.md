@@ -41,8 +41,7 @@ Add a `format` script that writes and a `format:check` script that only verifies
 
 Add one `check` script, `format:check && lint && typecheck`, and run it in CI before the tests.
 
-## Optional: pre-commit hooks
+## Optional: checks before each commit
 
-If the team wants local enforcement, add husky and lint-staged as development dependencies, then in package.json
-`"lint-staged": { "*.{ts,mjs}": ["eslint --fix", "prettier --write"] }` and run lint-staged from `.husky/pre-commit`.
-Keep CI as the source of truth; hooks are a convenience.
+If the team wants local enforcement, lint and format the staged files before each commit with husky and lint-staged.
+Keep CI as the source of truth; the local check is a convenience.

@@ -45,3 +45,20 @@ test('the directory edition keeps the version, no manifest version, and one revi
   const body = (text) => text.slice(text.indexOf('You are a principal QA'));
   assert.equal(body(read('skills', 'test-reviewer', 'SKILL.md')), body(read('agents', 'testproof-reviewer.md')));
 });
+
+test('the directory edition holds no commands, variables or settings file names the directory refuses', () => {
+  const refused = [
+    /\b(npm|npx|pnpm|yarn|pip|brew)\b/i,
+    /\binstall/i,
+    /```(bash|sh)\b/,
+    /\bgit (diff|log|status|show|commit|checkout|reset|stash)\b/,
+    /(^|[\s`(])--[a-z]/m,
+    /\$(\{|[A-Za-z_])/,
+    /\.env\b(?!\.)|\.auth\b|\.mcp\.json|CLAUDE\.md|AGENTS\.md|credential/i,
+    /\b(hooks?|sub-?agents?)\b/i,
+  ];
+  for (const file of files.filter((f) => ['.md', '.json'].includes(extname(f)))) {
+    const text = readFileSync(file, 'utf8').replace(/\benv\.[A-Z_]+/g, '');
+    for (const pattern of refused) assert.doesNotMatch(text, pattern, name(file));
+  }
+});

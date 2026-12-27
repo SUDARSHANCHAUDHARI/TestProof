@@ -85,5 +85,5 @@ tests/api/                  *.test.ts
 - `@smoke`: critical paths, run on every commit (minutes).
 - `@regression`: full suite, nightly or before release.
 - `@a11y`, `@db`, `@visual`: by concern, so they can be run or excluded on purpose.
-- Playwright: `test('...', { tag: '@smoke' }, ...)` + `--grep @smoke` (string literals: the lint rule
-  `playwright/valid-test-tags` validates them); Jest: tag in the title + `-t @smoke`.
+- Playwright: `test('...', { tag: '@smoke' }, ...)`, then filter by tag (string literals: the lint rule
+  `playwright/valid-test-tags` validates them); Jest: tag in the title, then filter by name.

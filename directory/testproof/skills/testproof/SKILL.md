@@ -11,15 +11,15 @@ and checked by gates rather than claimed. Then fills it with meaningful tests fo
 
 ## What this edition is
 
-Guides only. It ships no scripts, templates or hooks:
+Guides only. It ships no programs or templates:
 
 - You write the project files yourself, following the guides, with your normal file tools.
-- Every check runs through the tools in the user's project (Playwright, Jest, TypeScript, ESLint, Prettier). The guides
-  write `playwright test` or `eslint .`: run the installed tool through the project's package manager (`npx`, `pnpm exec`).
+- Every check runs through the tools in the user's project (Playwright, Jest, TypeScript, ESLint, Prettier). Use the
+  versions the project already has.
 - Names used in the guides (`logIn`, the `sessions` fixture, `fillSecret`, `pollUntil`, `toMatchSchema` and so on)
   are helpers that you write in the user's project. Check that one exists before you call it.
-- Before installing packages or starting Docker, say so.
-- Do not open or print the file that holds test account passwords (usually `.env`). The tests read it; you do not need to.
+- Before adding packages or starting Docker, say so and get a yes.
+- Do not open or print the file that holds test account passwords. The tests read it; you do not need to.
 
 ## Pick the mode
 
@@ -49,12 +49,12 @@ Defaults when the user does not care: login yes, role `user`, one login per run,
 HTML report, Chromium, no visual tests, accessibility yes.
 
 ### Phase 2: Set up the project
-Read [project setup](references/scaffolding.md). Write the files for the chosen options, install, then run the
+Read [project setup](references/scaffolding.md). Write the files for the chosen options, add the packages, then run the
 static checks. They must pass before you write tests.
 
 ### Phase 3: Explore the real system
 Never guess locators, messages or response shapes.
-- **UI**: the Playwright MCP browser if the user has it; otherwise `playwright codegen <url>`, or a short temporary
+- **UI**: the Playwright MCP browser if the user has it; otherwise the Playwright code generator, or a short temporary
   spec that opens each page and saves its accessibility snapshot. Record exact validation messages and test ids.
 - **Login**: which roles exist, MFA type, session lifetime, SSO. Read [authentication](references/auth-advanced.md).
   The user fills in the test accounts.
@@ -79,7 +79,7 @@ run, read failures from traces, fix root causes. Guides by topic:
 
 ### Phase 6: Verify (mandatory)
 Read [quality gates](references/quality-gates.md) and run every gate that applies:
-1. Static: format, type-aware lint, `tsc`
+1. Static: format, type-aware lint, type check
 2. Each new spec file; failures diagnosed from traces
 3. Break check on the P1 flows. Fix every break no test noticed, list the others
 4. All tests, then stability (every test 3 times, no retries). Any flaky result = not done
@@ -88,7 +88,7 @@ Read [quality gates](references/quality-gates.md) and run every gate that applie
 
 ### Phase 7: Independent review
 Delegate a review to the `testproof-reviewer` agent if it is available (read-only); otherwise run the
-`test-reviewer` skill on the project, as a read-only subagent when your environment supports it.
+`test-reviewer` skill on the project as a separate read-only pass.
 Fix every Blocker and Major, repeat the stability run, list what was fixed and what was consciously left.
 
 ### Phase 8: Report
@@ -112,7 +112,7 @@ output), bugs found in the app, what is not covered and why, reviewer outcome, n
 | Symptom | Fix |
 |---|---|
 | Invalid configuration at start | Fill in the settings file; in CI set the values in [pipelines](references/ci.md) |
-| `Cannot navigate to invalid URL` | Run from the project root (Playwright found no config) or pass `-c <config>` |
+| `Cannot navigate to invalid URL` | Run from the project root (Playwright found no config) or name the config file |
 | Login works in setup but not per worker | The test-id attribute must match the app in every browser context |
 | Tests late in a long run land on login | Session expired mid-run: [authentication](references/auth-advanced.md) |
 | MFA code rejected | Wrong secret (base32 text behind the QR code) or clock drift; one login per account at a time |
