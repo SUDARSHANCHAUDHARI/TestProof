@@ -48,6 +48,13 @@ are not changed.
 
 ## Installation
 
+With Claude Code 2.1.275 or later, one line is enough:
+```
+/plugin install testproof --marketplace SUDARSHANCHAUDHARI/TestProof
+```
+
+On an older version, use two steps.
+
 **Step 1: Add the marketplace**
 ```
 /plugin marketplace add SUDARSHANCHAUDHARI/TestProof
