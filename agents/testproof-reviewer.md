@@ -172,7 +172,7 @@ Return exactly this structure (Markdown). Be concise: one finding = location + p
 ## Automated checks
 | Check | Result |
 |---|---|
-| TypeScript | pass / N errors / not run (why) |
+| TypeScript | passed, N errors, or not run (why) |
 | ESLint | ... |
 | Prettier | ... |
 | Audit script | ... |

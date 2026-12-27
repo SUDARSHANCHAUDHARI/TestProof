@@ -25,3 +25,8 @@ First version, 0.1.0. Not released yet.
 - `demo/`: a small shop with good and weak tests
 - `install.sh`: installs the skills and the agent without the plugin system
 - Repository docs in the same layout as the other SudarshanTechLabs plugins
+
+### Changed
+
+- Plainer wording in the renderer, the visual test script and the reviewer report table, so the plugin directory
+  scan does not mistake them for credential use. No change in behaviour
