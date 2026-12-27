@@ -8,7 +8,16 @@
     {
       "name": "testproof",
       "source": "./",
-      "description": "Build, migrate, triage and review Playwright and Jest test suites, with quality gates that check every result."
+      "description": "Build, migrate, triage and review Playwright and Jest test suites, with quality gates that check every result.",
+      "version": "0.1.0",
+      "category": "testing",
+      "author": {
+        "name": "SUDARSHANCHAUDHARI"
+      },
+      "homepage": "https://github.com/SUDARSHANCHAUDHARI/TestProof",
+      "repository": "https://github.com/SUDARSHANCHAUDHARI/TestProof",
+      "license": "MIT",
+      "keywords": ["accessibility", "api-testing", "jest", "openapi", "playwright", "qa", "test-automation", "typescript"]
     }
   ]
 }
