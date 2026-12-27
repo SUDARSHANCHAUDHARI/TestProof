@@ -102,3 +102,13 @@ test('invalid options are rejected with exit code 2', () => {
   ];
   for (const flags of invalid) assert.equal(render('plan', tempDir('invalid'), flags).code, 2, flags.join(' '));
 });
+
+test('the build command that plan prints is accepted', () => {
+  for (const flags of [['--type', 'api'], ['--type', 'ui', '--auth', 'no']]) {
+    const dir = tempDir('command');
+    const plan = stage(dir, flags);
+    const printed = plan.out.match(/render\.mjs build --dir \S+ (.*)/)[1].split(' ');
+    const build = render('build', dir, printed);
+    assert.equal(build.code, 0, build.out);
+  }
+});
