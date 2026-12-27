@@ -68,6 +68,9 @@ On an older version, use two steps.
 Without the plugin system, clone the repo and run `./install.sh` (`--help` lists the options). This installs the
 skills and the agent, not the `/testproof:` commands.
 
+A smaller [directory edition](directory/testproof/README.md) is made for the Claude plugin directory: guides, commands
+and the reviewer, without the scripts and templates.
+
 ## Quick Start
 
 Use a command, or ask in your own words:
