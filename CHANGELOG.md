@@ -12,7 +12,7 @@ First version, 0.1.0. Not released yet.
 
 ### Added
 
-- Plugin icon (`.claude-plugin/icon.png`) for the Claude plugin directory
+- Plugin icon for the Claude plugin directory
 - `testproof` skill: builds Playwright or Jest test projects, extends existing ones, migrates Selenium, Cypress
   and WebdriverIO suites, and maps requirements to tests. Based on
   [qa-automation-pro-skill](https://github.com/nickeynikolovv/qa-automation-pro-skill) by Nikolay Nikolov (MIT)
