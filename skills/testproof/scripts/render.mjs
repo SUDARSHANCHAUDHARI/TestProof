@@ -38,7 +38,7 @@ const DEFAULTS = {
   dir: '.', auth: 'yes', roles: 'user', session: 'setup', mfa: 'no', db: 'none', ci: 'github', reporter: 'html',
   browsers: 'chromium', visual: 'no', a11y: 'yes', 'base-url': 'https://example.com', 'api-url': 'https://api.example.com', 'test-id': 'data-testid',
 };
-const BOOLEAN = new Set(['force', 'keep-staging']);
+const BOOLEAN = new Set(['force', 'keep-staging', 'no-env']);
 const UI_ONLY = ['roles', 'session', 'mfa', 'browsers', 'visual', 'a11y'];
 const AUTH_ONLY = ['roles', 'session', 'mfa'];
 
@@ -219,7 +219,7 @@ const needed = plan.layers.flatMap((layer) => MANIFEST[layer].split(' ').map((en
 const stageDir = join(plan.dir, STAGING);
 // Only options that build accepts for this project.
 const unusable = [...(options.type === 'api' ? UI_ONLY : []), ...(options.auth === 'no' ? AUTH_ONLY : [])];
-const flagText = Object.entries(options).filter(([k]) => k !== 'dir' && !unusable.includes(k) && (k in DEFAULTS || k === 'type' || k === 'name')).map(([k, v]) => `--${k} ${v}`).join(' ');
+const flagText = Object.entries(options).filter(([k]) => k !== 'dir' && !unusable.includes(k) && (k in DEFAULTS || k === 'type' || k === 'name')).map(([k, v]) => `--${k} ${v}`).join(' ') + (options['no-env'] ? ' --no-env' : '');
 
 if (command === 'plan') {
   log(`${plan.vars.STACK_SUMMARY}\n\nLayers: ${plan.layers.join(', ')}\n`);
@@ -293,7 +293,7 @@ for (const [rel, content] of files) {
   writeFileSync(target, content);
   if (rel.endsWith('.sh')) chmodSync(target, 0o755);
 }
-if (!existsSync(join(plan.dir, '.env')) && files.has('.env.example')) writeFileSync(join(plan.dir, '.env'), files.get('.env.example'));
+if (!options['no-env'] && !existsSync(join(plan.dir, '.env')) && files.has('.env.example')) writeFileSync(join(plan.dir, '.env'), files.get('.env.example'));
 if (!options['keep-staging']) rmSync(stageDir, { recursive: true, force: true });
 
 const todos = [...files].filter(([rel]) => /^(src|tests)\//.test(rel)).reduce((n, [, text]) => n + (text.match(/TODO\(adapt\)/g) ?? []).length, 0);
@@ -309,6 +309,6 @@ log('Next, from the project folder:');
 log(`  1. npm install --save-dev --no-fund --no-audit ${deps.join(' ')}`);
 if (plan.flags.ui) log(`  2. npx playwright install ${browsers}`);
 log(`  ${plan.flags.ui ? 3 : 2}. npx prettier --write . --log-level warn && npm run check   (must pass)`);
-log(`  Then fill .env and resolve the ${todos} TODO(adapt) markers (grep -rn "TODO(adapt)" src tests).`);
+log(`  Then ${options['no-env'] ? 'set the variables of .env.example' : 'fill .env'} and resolve the ${todos} TODO(adapt) markers (grep -rn "TODO(adapt)" src tests).`);
 if (plan.flags.visual && plan.flags.gitlab) log('  GitLab: set the visual job image to the installed Playwright version.');
 if (plan.roles.length > 1 || plan.flags.mfa) log(`  Role logins${plan.flags.mfa ? ' + TOTP secrets' : ''}: .env and CI secrets.`);
