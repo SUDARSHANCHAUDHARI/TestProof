@@ -15,6 +15,7 @@ First version, 0.1.0. Not released yet.
 - `testproof` skill: builds Playwright or Jest test projects, extends existing ones, migrates Selenium, Cypress
   and WebdriverIO suites, and maps requirements to tests. Based on
   [qa-automation-pro-skill](https://github.com/nickeynikolovv/qa-automation-pro-skill) by Nikolay Nikolov (MIT)
+- Commands: `/testproof:setup`, `prove`, `triage`, `flakes`, `migrate`, `review` and `evidence`
 - `test-reviewer` skill and `testproof-reviewer` agent: a read-only review with a scorecard
 - `prove.mjs`: breaks the app one thing at a time and lists the breaks no test noticed
 - Code audit that finds tests that can never fail

@@ -43,6 +43,21 @@ test('every reference guide named in the docs exists, and none is unused', () =>
   for (const guide of guides) assert.ok(main.includes(guide), `${guide} is never named in SKILL.md`);
 });
 
+test('every command is documented and points at files that exist', () => {
+  const commands = readdirSync(join(ROOT, 'commands'));
+  assert.ok(commands.length > 0);
+  for (const file of commands) {
+    const text = read('commands', file);
+    const call = `/testproof:${file.replace('.md', '')}`;
+    assert.ok(field(text, 'description'), `${file} has no description`);
+    assert.ok(text.includes('$ARGUMENTS'), `${file} ignores what the user typed`);
+    for (const doc of ['README.md', 'DOCUMENTATION.md']) assert.ok(read(doc).includes(`\`${call}\``), `${call} is not in ${doc}`);
+    for (const [, path] of text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)) {
+      assert.ok(existsSync(join(ROOT, path)), `${file} points at ${path}`);
+    }
+  }
+});
+
 test('installer copies, links and uninstalls', () => {
   const project = tempDir('install');
   const target = (file) => join(project, '.claude', file);

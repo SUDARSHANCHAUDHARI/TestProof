@@ -16,6 +16,7 @@ and checks every result with quality gates.
 - [What It Does](#what-it-does)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [Commands](#commands)
 - [Try the Demo](#try-the-demo)
 - [How It Works](#how-it-works)
 - [Plugin Structure](#plugin-structure)
@@ -58,31 +59,45 @@ are not changed.
 /plugin install testproof
 ```
 
-Without the plugin system, clone the repo and run `./install.sh` (`--help` lists the options).
+Without the plugin system, clone the repo and run `./install.sh` (`--help` lists the options). This installs the
+skills and the agent, not the `/testproof:` commands.
 
 ## Quick Start
 
-Ask for what you need:
+Use a command, or ask in your own words:
 
 **1. Build a test project**
 ```
-Set up Playwright tests for my app
+/testproof:setup
 ```
 Answer a few questions about the app. Passwords go into `.env`, never into the chat.
 
 **2. Prove that the tests work**
 ```
-Do my tests catch real bugs?
+/testproof:prove
 ```
 You get a score and a list of the breaks no test noticed.
 
 **3. Understand a red run**
 ```
-Why is my CI run red?
+/testproof:triage
 ```
 You get a short list of causes, and the flaky tests.
 
-[DOCUMENTATION.md](DOCUMENTATION.md) has an example for every feature.
+## Commands
+
+| Command | Description |
+|---|---|
+| `/testproof:setup` | Build a test project, or extend an existing one |
+| `/testproof:prove` | Break the app on purpose and list the breaks no test noticed |
+| `/testproof:triage` | Group the failures of a red run by cause |
+| `/testproof:flakes` | Rank the flaky tests, worst first |
+| `/testproof:migrate` | Move Selenium, Cypress, WebdriverIO or Protractor tests to Playwright |
+| `/testproof:review` | Review test code, read-only, with fixes and a scorecard |
+| `/testproof:evidence` | Put every result on one HTML page |
+
+Everything also works without a command, for example "Do my tests catch real bugs?". Contract tests and the
+requirements matrix have no command of their own: ask for them. [DOCUMENTATION.md](DOCUMENTATION.md) has examples.
 
 ## Try the Demo
 
@@ -121,6 +136,7 @@ TestProof/
 ├── .claude-plugin/
 │   ├── plugin.json              # Plugin manifest
 │   └── marketplace.json         # Marketplace manifest
+├── commands/                    # /testproof:setup|prove|triage|flakes|migrate|review|evidence
 ├── skills/
 │   ├── testproof/               # Main skill: guides, scripts and project templates
 │   └── test-reviewer/           # Read-only review

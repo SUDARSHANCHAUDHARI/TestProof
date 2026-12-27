@@ -7,16 +7,17 @@ This document covers everything needed to use TestProof. See [README.md](README.
 ## Table of Contents
 
 1. [Installation](#installation)
-2. [What You Can Ask For](#what-you-can-ask-for)
-3. [Skills and Agent](#skills-and-agent)
-4. [Commands in a Generated Project](#commands-in-a-generated-project)
-5. [Quality Gates](#quality-gates)
-6. [The Proof Run](#the-proof-run)
-7. [Flaky Tests](#flaky-tests)
-8. [The Evidence Page](#the-evidence-page)
-9. [Existing Projects](#existing-projects)
-10. [Reference Guides](#reference-guides)
-11. [Developing the Plugin](#developing-the-plugin)
+2. [Commands](#commands)
+3. [What You Can Ask For](#what-you-can-ask-for)
+4. [Skills and Agent](#skills-and-agent)
+5. [Commands in a Generated Project](#commands-in-a-generated-project)
+6. [Quality Gates](#quality-gates)
+7. [The Proof Run](#the-proof-run)
+8. [Flaky Tests](#flaky-tests)
+9. [The Evidence Page](#the-evidence-page)
+10. [Existing Projects](#existing-projects)
+11. [Reference Guides](#reference-guides)
+12. [Developing the Plugin](#developing-the-plugin)
 
 ---
 
@@ -37,6 +38,21 @@ Without the plugin system, clone the repo and run the installer:
 | `./install.sh --uninstall` | removes TestProof again (add `--project <dir>` for a project) |
 
 The installer stops without changing anything when a skill or agent with the same name is not from TestProof.
+
+## Commands
+
+| Command | You can add | What you get |
+|---|---|---|
+| `/testproof:setup` | App URL or what to test | A test project with tests that passed the gates |
+| `/testproof:prove` | Test files or `prove` options | A score and the breaks no test noticed. Changes no tests |
+| `/testproof:triage` | Result files or a CI run | Failures grouped by cause, with the fix for each |
+| `/testproof:flakes` | Result files, oldest first | The flaky tests, worst first |
+| `/testproof:migrate` | Folder of the old tests | An inventory first, then Playwright tests area by area |
+| `/testproof:review` | Files, folder or branch | Findings with fixes and a scorecard. Never edits files |
+| `/testproof:evidence` | Output file | One HTML page with every result |
+
+The commands come with the plugin. `install.sh` installs only the skills and the agent, so there you ask in your own
+words.
 
 ## What You Can Ask For
 
