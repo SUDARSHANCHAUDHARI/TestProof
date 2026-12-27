@@ -9,7 +9,8 @@ import { TEMPLATES, tempDir } from './helpers.mjs';
 const SCRIPT = join(TEMPLATES, 'shared', 'scripts', 'prove.mjs');
 const { changeJson, learnIds, pathPattern, startProxies } = await import(join(TEMPLATES, 'shared', 'scripts', 'prove-proxy.mjs'));
 const {
-  dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, summarise, toMarkdown, writeRule,
+  assignTraffic, dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, readJestResults, summarise,
+  toMarkdown, writeRule,
 } = await import(SCRIPT);
 
 // A small app that counts the writes it really receives.
@@ -76,6 +77,20 @@ test('the proxy breaks a record it only knows by a short random id', async () =>
   } finally {
     proxy.close();
   }
+});
+
+test('jest: traffic of beforeAll belongs to its own file', () => {
+  const file = (name, startTime, starts) => ({
+    name: `/p/${name}`,
+    startTime,
+    assertionResults: starts.map((startAt, i) => ({ fullName: `t${i}`, startAt, status: startAt ? 'passed' : 'pending' })),
+  });
+  const testResults = [file('a.test.ts', 100, [150, 160]), file('b.test.ts', 200, [null, 250, 260])];
+  const tests = readJestResults({ testResults }, '/p');
+  const log = [120, 155, 170, 220, 255, 270].map((time) => ({ time }));
+  assert.deepEqual(assignTraffic(tests, log).map((entry) => entry.test), [
+    'a.test.ts t0', 'a.test.ts t0', 'a.test.ts t1', 'b.test.ts t1', 'b.test.ts t1', 'b.test.ts t2',
+  ]);
 });
 
 test('the report says next to the score what the score leaves out', () => {

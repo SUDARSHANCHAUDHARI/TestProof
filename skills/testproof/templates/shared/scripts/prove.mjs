@@ -159,14 +159,16 @@ export function readPlaywrightResults(json, cwd = process.cwd()) {
 }
 
 export function readJestResults(json, cwd = process.cwd()) {
-  return json.testResults.flatMap((file) =>
-    file.assertionResults.map((test) => ({
+  return json.testResults.flatMap((file) => {
+    // beforeAll runs before the first test starts, so that test starts with its file.
+    const first = Math.min(...file.assertionResults.flatMap((test) => test.startAt ?? []));
+    return file.assertionResults.map((test) => ({
       id: `${relative(cwd, file.name)} ${test.fullName}`,
       select: { file: file.name, name: test.fullName },
-      start: test.startAt ?? file.startTime,
+      start: test.startAt === first ? (file.startTime ?? first) : (test.startAt ?? file.startTime),
       outcome: { passed: 'passed', failed: 'failed' }[test.status] ?? 'skipped',
-    })),
-  );
+    }));
+  });
 }
 
 const RUNNERS = {
