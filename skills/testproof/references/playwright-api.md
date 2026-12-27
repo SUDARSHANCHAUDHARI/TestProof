@@ -9,6 +9,8 @@ Used for `--type ui-api`. Same runner, fixtures and reports as UI tests; API cal
 - `API_URL` keeps a trailing slash and paths are relative (`'users'`). With a leading slash (`'/users'`) the
   base path (`/api/v1`) would be dropped by URL resolution. This is a classic bug: watch for it in review.
 - Unauthenticated/other-role calls: create a separate context in the test and dispose it in `finally`.
+- Give every `playwright.request.newContext()` an empty session: `storageState: { cookies: [], origins: [] }`.
+  Without it, Playwright adds the signed-in browser session, so "no token" calls can still be signed in by cookie.
 
 ## Service objects
 

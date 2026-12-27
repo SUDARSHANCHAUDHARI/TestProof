@@ -8,7 +8,8 @@ const LOGIN = 'auth/login';
 
 /** Logs in and returns a bearer token. Called once per worker by the apiRequest fixture. */
 export async function fetchAuthToken(request: APIRequest, baseURL: string, credentials: Credentials): Promise<string> {
-  const context = await request.newContext({ baseURL });
+  // Empty session: otherwise Playwright adds the cookies of the signed-in browser session.
+  const context = await request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
   try {
     const response = await context.post(LOGIN, { data: credentials });
     await ensureStatus(response, 200);

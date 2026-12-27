@@ -149,6 +149,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       // @endif
       const context = await playwright.request.newContext({
         baseURL: env.API_URL,
+        // Without this, Playwright adds the cookies of the signed-in browser session.
+        storageState: { cookies: [], origins: [] },
         extraHTTPHeaders: {
           Accept: 'application/json',
           // @if auth
