@@ -81,6 +81,7 @@ Run every command from the project root<!-- @if pw --> (from elsewhere Playwrigh
 - `npm run prove`: break the app on purpose and list the breaks no test noticed (local app only; a test environment needs `-- --allow-host <host>`, never production)
 - `npm run triage`: group the failures of the last run by root cause and list flaky tests (reads `reports/`)
 - `npm run flakes`: add the last run to the flake history and rank the flaky tests, worst first (run it after each full test run)
+- `npm run evidence`: one HTML page with all results (`reports/evidence.html`); run it last, after `verify`, `prove` and `flakes`
 - `npm run trace`: requirements coverage matrix from the `@ID` tags (`reports/traceability.md`)
 <!-- @if api -->
 - `npm run gen:api -- docs/openapi.json`: regenerate schemas from the spec; `npm run api:coverage -- docs/openapi.json`: which operations are tested
