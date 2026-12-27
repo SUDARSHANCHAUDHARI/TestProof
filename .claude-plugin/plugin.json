@@ -1,7 +1,6 @@
 {
   "name": "testproof",
   "displayName": "TestProof",
-  "version": "0.1.0",
   "description": "Build, migrate, triage and review Playwright and Jest test suites, with quality gates that check every result. Includes multi-role and MFA login, OpenAPI contract tests, visual and accessibility suites, requirements traceability, and a read-only reviewer agent.",
   "author": {
     "name": "SUDARSHANCHAUDHARI",
