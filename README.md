@@ -25,6 +25,8 @@ Then ask for what you need:
 - "Generate contract tests from this OpenAPI spec"
 - "Do my tests catch real bugs?": breaks the app on purpose, one thing at a time, and lists the breaks
   no test noticed
+- "Which of my tests can never fail?": reads the code and finds missing `await`, assertions that are always true,
+  dropped errors and checks that may be skipped
 - "Which requirements have no test?"
 - "Review my tests": a read-only review with fixes and a scorecard
 

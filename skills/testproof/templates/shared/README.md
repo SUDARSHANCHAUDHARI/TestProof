@@ -95,7 +95,7 @@ src/data/builders/  Unique test data builders
 src/config/         Validated environment configuration
 tests/              Specs, grouped by area
 docs/               requirements.csv for the traceability matrix
-scripts/            verify.sh (quality gate), audit.mjs (anti-pattern scan), triage.mjs (failure triage),
+scripts/            verify.sh (quality gate), audit.mjs + audit-structure.mjs (anti-patterns, tests that cannot fail), triage.mjs (failure triage),
                     prove.mjs + prove-proxy.mjs (do the tests notice a broken app?),
                     trace-matrix.mjs (requirements coverage)<!-- @if api -->, openapi-gen.mjs (contract generation)<!-- @endif --><!-- @if visual -->, visual.sh (Docker screenshots)<!-- @endif -->
 ```

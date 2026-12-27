@@ -4,7 +4,8 @@
  *
  * Catches what linters miss or what AI-generated tests commonly get wrong: hard waits, forced
  * clicks, XPath, non-retrying assertions, assertions in page objects, unparameterised SQL,
- * hard-coded secrets, tests without assertions, leftover TODO(adapt) markers...
+ * hard-coded secrets, leftover TODO(adapt) markers... With TypeScript installed in the project it also
+ * reads the structure of the code (audit-structure.mjs) and finds tests that cannot fail.
  *
  * Usage:
  *   node audit.mjs [paths...] [--root <dir>] [--json] [--strict]
@@ -12,24 +13,38 @@
  *   --strict   warnings also fail (exit 1)
  *   --json     machine-readable output
  *
- * Suppress a finding on one line with a reason:  // audit-ignore: <why>
+ * Suppress a finding on its line, or from a comment line above it:  // audit-ignore: <why>
+ * The reason is required: without one the finding stays and the comment is an error.
  * Exit codes: 0 = clean (or warnings only), 1 = errors (or warnings with --strict), 2 = usage error.
  * Requires Node.js 20+. No dependencies.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findStructureProblems, loadTypeScript } from './audit-structure.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const rootIndex = args.indexOf('--root');
-const root = resolve(rootIndex >= 0 ? args[rootIndex + 1] ?? '.' : '.');
+const root = resolve(rootIndex >= 0 ? (args[rootIndex + 1] ?? '.') : '.');
 const paths = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--root');
 const targets = (paths.length > 0 ? paths : ['src', 'tests']).map((p) => resolve(root, p));
 const strict = flag('--strict');
 const asJson = flag('--json');
 
-const SKIP_DIRS = new Set(['node_modules', 'test-results', 'playwright-report', 'blob-report', 'reports', 'allure-results', 'allure-report', 'coverage', '.auth', '.git', '.claude']);
+const SKIP_DIRS = new Set([
+  'node_modules',
+  'test-results',
+  'playwright-report',
+  'blob-report',
+  'reports',
+  'allure-results',
+  'allure-report',
+  'coverage',
+  '.auth',
+  '.git',
+  '.claude',
+]);
 const EXTENSIONS = /\.(ts|tsx|js|mjs|cjs)$/;
 
 const isTest = (file) => /\.(spec|test|setup)\.[cm]?[jt]sx?$/.test(file);
@@ -73,7 +88,8 @@ const RULES = [
     applies: isSource,
     pattern:
       /expect\(\s*await\s+[^;]*?\.(isVisible|isHidden|isEnabled|isDisabled|isChecked|isEditable|textContent|innerText|innerHTML|inputValue|getAttribute|count)\s*\(/,
-    message: 'Snapshot assertion does not retry. Use web-first: toBeVisible, toHaveText, toHaveValue, toHaveCount...',
+    message:
+      'Snapshot assertion does not retry. Use web-first: toBeVisible, toHaveText, toHaveValue, toHaveCount...',
   },
   // ---- Locators ----
   {
@@ -87,7 +103,8 @@ const RULES = [
     id: 'selector-string-action',
     severity: 'warn',
     applies: isSource,
-    pattern: /\bpage\.(click|dblclick|fill|type|press|check|uncheck|hover|selectOption|setInputFiles|textContent|innerText|getAttribute)\(\s*['"`]/,
+    pattern:
+      /\bpage\.(click|dblclick|fill|type|press|check|uncheck|hover|selectOption|setInputFiles|textContent|innerText|getAttribute)\(\s*['"`]/,
     message: 'Action on a raw selector string. Use a locator: page.getByRole(...).click().',
   },
   {
@@ -101,7 +118,8 @@ const RULES = [
     id: 'brittle-css',
     severity: 'warn',
     applies: isSource,
-    pattern: /:nth-(child|of-type)\(|locator\(\s*['"`][^'"`]*\s>\s[^'"`]*\s>\s|locator\(\s*['"`][^'"`]*\.(css|sc|jsx|emotion)-[a-z0-9]{4,}/i,
+    pattern:
+      /:nth-(child|of-type)\(|locator\(\s*['"`][^'"`]*\s>\s[^'"`]*\s>\s|locator\(\s*['"`][^'"`]*\.(css|sc|jsx|emotion)-[a-z0-9]{4,}/i,
     message: 'Brittle CSS (position, deep chains, generated class). Prefer role/label/test-id locators.',
   },
   {
@@ -109,7 +127,8 @@ const RULES = [
     severity: 'warn',
     applies: isSource,
     pattern: /\.(first|last)\(\)|\.nth\(\s*\d+\s*\)/,
-    message: 'Positional locator. Make the locator unique (filter by text/has/role name) unless order is what is tested.',
+    message:
+      'Positional locator. Make the locator unique (filter by text/has/role name) unless order is what is tested.',
   },
   // ---- Test hygiene ----
   {
@@ -145,7 +164,8 @@ const RULES = [
     severity: 'warn',
     applies: isPageObject,
     pattern: /\bexpect\s*\(/,
-    message: 'Assertion inside a page object. Keep assertions in tests; page objects expose locators and actions.',
+    message:
+      'Assertion inside a page object. Keep assertions in tests; page objects expose locators and actions.',
   },
   {
     id: 'console-log',
@@ -159,7 +179,8 @@ const RULES = [
     severity: 'warn',
     applies: isTest,
     pattern: /['"`]https?:\/\/(?!localhost|127\.0\.0\.1|example\.(com|org|test))[^'"`\s]+['"`]/,
-    message: 'Hard-coded URL in a test. Use baseURL / API_URL from config so the suite runs on any environment.',
+    message:
+      'Hard-coded URL in a test. Use baseURL / API_URL from config so the suite runs on any environment.',
   },
   // ---- TypeScript ----
   {
@@ -188,7 +209,8 @@ const RULES = [
     id: 'hard-coded-secret',
     severity: 'warn',
     applies: isSource,
-    pattern: /\b(password|passwd|secret|api[_-]?key|token|bearer)\b\s*[:=]\s*['"`](?!\s*['"`])[^'"`\s]{6,}['"`]/i,
+    pattern:
+      /\b(password|passwd|secret|api[_-]?key|token|bearer)\b\s*[:=]\s*['"`](?!\s*['"`])[^'"`\s]{6,}['"`]/i,
     message: 'Possible hard-coded secret. Load credentials from env (src/config/env.ts) and CI secrets.',
   },
   {
@@ -223,7 +245,7 @@ function listFiles(target) {
   return readdirSync(target).flatMap((entry) => (SKIP_DIRS.has(entry) ? [] : listFiles(join(target, entry))));
 }
 
-/** Finds tests whose body contains no assertion (heuristic, per test block). */
+/** Finds tests whose body contains no assertion (heuristic, for projects without TypeScript). */
 function findTestsWithoutAssertions(file, lines) {
   if (!isTest(file)) return [];
   const starts = [];
@@ -244,46 +266,98 @@ function findTestsWithoutAssertions(file, lines) {
       }
     }
     const body = lines.slice(start, end).join('\n');
-    const hasAssertion = /\bexpect\b\s*(\.\s*(soft|poll)\s*)?\(|\bassert\w*\s*\(|\bverify\w*\s*\(|\bexpect\w+\s*\(|\.toPass\(/.test(body);
-    if (!hasAssertion && !/audit-ignore/.test(lines[start])) {
+    const hasAssertion =
+      /\bexpect\b\s*(\.\s*(soft|poll)\s*)?\(|\bassert\w*\s*\(|\bverify\w*\s*\(|\bexpect\w+\s*\(|\.toPass\(/.test(
+        body,
+      );
+    if (!hasAssertion) {
       findings.push({
         rule: 'test-without-assertion',
         severity: 'warn',
         line: start + 1,
         code: lines[start].trim(),
-        message: 'No assertion found in this test. A test without expect() passes even if the feature is broken.',
+        message:
+          'No assertion found in this test. A test without expect() passes even if the feature is broken.',
       });
     }
   }
   return findings;
 }
 
+/** null: no audit-ignore comment. '': one without a reason. */
+function ignoreReason(line = '') {
+  const match = line.match(/\/[/*].*\baudit-ignore\b[:\s-]*(.*?)\s*(\*\/)?\s*$/);
+  if (!match) return null;
+  return /\p{L}{2,}/u.test(match[1]) ? match[1] : '';
+}
+
+/** The reason that covers a finding: on one of its lines, or on a comment line just above. */
+function reasonFor({ line, endLine = line }, lines) {
+  const above = lines[line - 2] ?? '';
+  const own = lines.slice(line - 1, endLine);
+  const places = /^\s*(\/\/|\/\*)/.test(above) ? [above, ...own] : own;
+  return places.map(ignoreReason).find(Boolean);
+}
+
 const findings = [];
+const ignored = [];
 const files = targets.flatMap(listFiles);
-const selfPath = realpathSync(fileURLToPath(import.meta.url));
+const ts = loadTypeScript(root);
+const usesPlaywright =
+  existsSync(root) && readdirSync(root).some((name) => /^playwright\.config\./.test(name));
+const ownFiles = ['audit.mjs', 'audit-structure.mjs'].map((name) =>
+  realpathSync(join(fileURLToPath(new URL('.', import.meta.url)), name)),
+);
 
 for (const file of files) {
-  if (realpathSync(resolve(file)) === selfPath) continue;
-  if (/(^|[\\/])(eslint|prettier|jest|playwright|vitest)\.config\.[cm]?[jt]s$/.test(file) && !/playwright\.config/.test(file)) continue;
+  if (ownFiles.includes(realpathSync(resolve(file)))) continue;
+  if (
+    /(^|[\\/])(eslint|prettier|jest|playwright|vitest)\.config\.[cm]?[jt]s$/.test(file) &&
+    !/playwright\.config/.test(file)
+  )
+    continue;
   const rel = relative(root, file);
-  const lines = readFileSync(file, 'utf8').split('\n');
+  const text = readFileSync(file, 'utf8');
+  const lines = text.split('\n');
+  const rules = RULES.filter((rule) => rule.applies(rel));
+  const found = [];
   let inBlockComment = false;
   lines.forEach((line, index) => {
     const trimmed = line.trim();
     if (trimmed.startsWith('/*')) inBlockComment = true;
     const isComment = inBlockComment || trimmed.startsWith('//') || trimmed.startsWith('*');
     if (trimmed.includes('*/')) inBlockComment = false;
-    if (/audit-ignore/.test(line)) return;
-    for (const rule of RULES) {
+    const add = ({ id, severity, message }) =>
+      found.push({ rule: id, severity, line: index + 1, message, code: trimmed });
+    if (ignoreReason(line) === '') {
+      add({
+        id: 'ignore-without-reason',
+        severity: 'error',
+        message: 'audit-ignore needs a reason: // audit-ignore: <why>',
+      });
+    }
+    for (const rule of rules) {
       // Only the TODO marker rule looks inside comments; code rules ignore commented-out code.
       if (isComment && rule.id !== 'todo-adapt') continue;
-      if (!rule.applies(rel)) continue;
-      if (rule.pattern.test(line)) {
-        findings.push({ file: rel, line: index + 1, rule: rule.id, severity: rule.severity, message: rule.message, code: trimmed });
-      }
+      if (rule.pattern.test(line)) add(rule);
     }
   });
-  for (const finding of findTestsWithoutAssertions(rel, lines)) findings.push({ file: rel, ...finding });
+  if (ts) {
+    // A project can have unit tests next to its Playwright tests.
+    const isUnitTest = /from\s+['"](vitest|@jest\/globals|@testing-library\/[\w-]+)['"]/.test(text);
+    const isPlaywright = text.includes('@playwright/test') || (usesPlaywright && !isUnitTest);
+    // Comments are not part of the structure, so rules about comments stay with the line check.
+    const lineRules = rules.filter((rule) => !['todo-adapt', 'ts-ignore'].includes(rule.id));
+    found.push(...findStructureProblems(ts, { file, text, isTest: isTest(rel), isPlaywright, lineRules }));
+  } else {
+    found.push(...findTestsWithoutAssertions(rel, lines));
+  }
+  for (const { endLine, ...finding } of found) {
+    const reason =
+      finding.rule === 'ignore-without-reason' ? undefined : reasonFor({ ...finding, endLine }, lines);
+    if (reason) ignored.push({ file: rel, line: finding.line, rule: finding.rule, reason });
+    else findings.push({ file: rel, ...finding });
+  }
 }
 
 const counts = { error: 0, warn: 0, info: 0 };
@@ -291,7 +365,13 @@ findings.forEach((f) => counts[f.severity]++);
 const failed = counts.error > 0 || (strict && counts.warn > 0);
 
 if (asJson) {
-  console.info(JSON.stringify({ root, filesScanned: files.length, counts, failed, findings }, null, 2));
+  console.info(
+    JSON.stringify(
+      { root, filesScanned: files.length, structureChecked: ts !== null, counts, failed, findings, ignored },
+      null,
+      2,
+    ),
+  );
 } else {
   const tty = process.stdout.isTTY;
   const paint = (code, text) => (tty ? `\x1b[${code}m${text}\x1b[0m` : text);
@@ -307,8 +387,13 @@ if (asJson) {
   if (files.length === 0) {
     console.info(`No source files found under: ${targets.map((t) => relative(root, t) || '.').join(', ')}`);
   }
+  if (!ts) {
+    console.info(
+      'Structure checks skipped (tests that cannot fail): TypeScript is not installed in this project.',
+    );
+  }
   console.info(
-    `\nAudit: ${files.length} files, ${counts.error} error(s), ${counts.warn} warning(s), ${counts.info} info.` +
+    `\nAudit: ${files.length} files, ${counts.error} error(s), ${counts.warn} warning(s), ${counts.info} info, ${ignored.length} ignored with a reason.` +
       (failed ? paint('31;1', ' FAILED') : paint('32;1', ' PASSED')) +
       (strict ? ' (strict)' : ''),
   );
