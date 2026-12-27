@@ -7,7 +7,8 @@ Used for `--type api` (no browser in the project).
 - `createHttpClient({ token })`: axios instance with `baseURL`, `timeout`, `Accept`, bearer token, and
   `validateStatus: () => true` so axios never throws on 4xx/5xx and every test asserts the status explicitly.
 - Logging (`HTTP_DEBUG=1`) prints method, URL and status only: never headers or bodies (secrets, PII).
-- Token cached in `process.env` per Jest worker (`tests/support/api.ts`): one login per worker, not per file.
+- Token kept per Jest worker (`tests/support/api.ts`): one login per worker, not per file. Not in `process.env`:
+  Jest gives every test file its own copy.
 - Relative paths (`'users'`) with a trailing-slash `API_URL` keep base paths like `/api/v1/`.
 
 ## Services

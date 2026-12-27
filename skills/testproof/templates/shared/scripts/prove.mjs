@@ -252,6 +252,7 @@ export function assignTraffic(tests, log) {
 }
 
 const LOGIN_ANSWER = /"[^"]*(token|jwt|session)[^"]*"\s*:/i;
+const isLogin = (entry) => entry.isWrite && (entry.setsCookie || LOGIN_ANSWER.test(entry.body ?? ''));
 
 function kindsFor(entry) {
   if (entry.method === 'CLICK') return entry.name ? ['dead-button'] : [];
@@ -259,8 +260,7 @@ function kindsFor(entry) {
   const isJson = entry.type.includes('json');
   if (entry.isWrite) {
     // Replaying a login would hand out an old session, so a login is never a lost write.
-    const isLogin = entry.setsCookie || LOGIN_ANSWER.test(entry.body ?? '');
-    const canReplay = (isJson || entry.status === 204) && !isLogin;
+    const canReplay = (isJson || entry.status === 204) && !isLogin(entry);
     return canReplay ? ['error', 'lost-write'] : ['error'];
   }
   if (!isJson) return [];
@@ -305,7 +305,9 @@ export function planBreaks(traffic, options) {
 export function testsNeedingWrites(item, traffic) {
   const isTarget = (entry) =>
     entry.origin === item.origin && entry.method === item.method && entry.path === item.path;
-  return new Set(traffic.filter((entry) => entry.isLocked && !isTarget(entry)).map((entry) => entry.test));
+  const locked = traffic.filter((entry) => entry.isLocked && !isTarget(entry));
+  // Tests often share one login. Run on its own, a test then logs in itself, which the first run did not show.
+  return new Set((locked.some(isLogin) ? traffic : locked).map((entry) => entry.test));
 }
 
 /** Decides what one run says about one break. */
