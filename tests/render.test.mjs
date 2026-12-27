@@ -104,11 +104,12 @@ test('invalid options are rejected with exit code 2', () => {
 });
 
 test('the build command that plan prints is accepted', () => {
-  for (const flags of [['--type', 'api'], ['--type', 'ui', '--auth', 'no']]) {
+  for (const flags of [['--type', 'api'], ['--type', 'ui', '--auth', 'no'], ['--type', 'ui-api', '--no-env']]) {
     const dir = tempDir('command');
     const plan = stage(dir, flags);
     const printed = plan.out.match(/render\.mjs build --dir \S+ (.*)/)[1].split(' ');
     const build = render('build', dir, printed);
     assert.equal(build.code, 0, build.out);
+    assert.equal(existsSync(join(dir, '.env')), !flags.includes('--no-env'));
   }
 });

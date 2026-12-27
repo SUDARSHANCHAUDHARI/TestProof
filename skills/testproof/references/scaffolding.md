@@ -30,6 +30,7 @@ node <skill-dir>/scripts/render.mjs plan --dir <project> --type ui-api --name <s
 | `--browsers` | `chromium`, `cross` | `cross` adds Firefox, WebKit, Pixel 7, iPhone 14 |
 | `--visual` | `no`, `yes` | Screenshot tests in the pinned Docker image (Docker required) |
 | `--a11y` | `yes`, `no` | WCAG 2.1 A/AA suite of key pages |
+| `--no-env` | (no value) | Do not create `.env`; the variables come from the shell or a secret manager |
 
 UI-only options are rejected for `--type api`; `--roles/--session/--mfa` need `--auth yes`. The output lists
 every template file to stage and the exact `build` command.
@@ -58,8 +59,8 @@ Run the `build` command the plan printed (same options). It:
    `TESTING.md` and missing `.gitignore` entries are appended. Any other file stops the build, and the message lists
    what `--force` would replace. Never use `--force` without showing that list to the user and getting a yes; prefer
    a new subfolder (e.g. `e2e/`);
-3. renders the conditional blocks, writes `package.json` and `.env` (from `.env.example`). In a subfolder of a
-   git repository the CI file goes to the top folder (references/ci.md);
+3. renders the conditional blocks, writes `package.json` and `.env` (from `.env.example`, not with `--no-env`). In a
+   subfolder of a git repository the CI file goes to the top folder (references/ci.md);
 4. fails if any directive or placeholder survived; removes `.qa-scaffold/`;
 5. prints the install commands and the `TODO(adapt)` count.
 
