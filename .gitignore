@@ -1,0 +1,40 @@
+# Secrets and local config: never, under any name
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.p8
+*.jks
+*.keystore
+secrets.*
+credentials.*
+.claude/
+.claude-plugin-config.json
+CLAUDE.local.md
+MEMORY.local.md
+
+# Node and test output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.qa-scaffold/
+
+# Local notes
+ROADMAP.md
+REPO_STATUS.md
+
+# macOS, editors, logs
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
