@@ -1,0 +1,3 @@
+# The public RFC 6238 example key in the TOTP test, in commits from before it had an inline allow comment.
+4514c298802b484a75e644b85483b72a4f462b8e:skills/testproof/templates/playwright/auth/tests/unit/totp.spec.ts:generic-api-key:6
+f504a1e4711cd16b588c4ffa9c913956e93fb026:skills/testproof/templates/playwright/auth/tests/unit/totp.spec.ts:generic-api-key:6

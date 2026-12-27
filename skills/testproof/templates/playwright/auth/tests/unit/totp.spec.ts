@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { base32Decode, totp } from '@auth/totp';
 
 // RFC 6238 appendix B test vectors (SHA-1, 8 digits). The secret is ASCII "12345678901234567890".
-const RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+const RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'; // gitleaks:allow (public example)
 const VECTORS = [
   { seconds: 59, code: '94287082' },
   { seconds: 1111111109, code: '07081804' },
