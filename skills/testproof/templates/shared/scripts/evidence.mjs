@@ -99,15 +99,20 @@ export function testSection(run) {
   };
 }
 
-export function proofSection({ summary, results }) {
+export function proofSection({ summary, results, leftOut = [], excluded = [], unstable = [] }) {
   if (summary.score === null)
     return missing('Proof run', 'The proof run could not judge a single break.', 'npm run prove');
   const total = summary.caught + summary.missed;
   const notJudged = summary.notJudged > 0 ? ` ${summary.notJudged} could not be judged.` : '';
+  const gaps = [];
+  if (leftOut.length > 0) gaps.push(`${plural(leftOut.length, 'break')} not tried`);
+  if (excluded.length + unstable.length > 0)
+    gaps.push(`${plural(excluded.length + unstable.length, 'test')} not counted (failing or unstable)`);
+  const partial = gaps.length > 0 ? ` Only a part: ${gaps.join(', ')}.` : '';
   return {
     title: 'Proof run',
-    state: summary.missed > 0 ? 'attention' : 'good',
-    summary: `Score ${summary.score}%: the app was broken on purpose ${plural(total, 'time')} and the tests noticed ${summary.caught}.${notJudged}`,
+    state: summary.missed > 0 || gaps.length > 0 ? 'attention' : 'good',
+    summary: `Score ${summary.score}%: the app was broken on purpose ${plural(total, 'time')} and the tests noticed ${summary.caught}.${notJudged}${partial}`,
     command: 'npm run prove',
     columns: ['Break that no test noticed', 'Tests that stayed green'],
     rows: results

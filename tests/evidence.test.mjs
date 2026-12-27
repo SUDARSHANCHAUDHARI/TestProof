@@ -37,6 +37,12 @@ test('missed breaks, open requirements and recent flakes are never good', () => 
   assert.equal(proof(100, 0), 'good');
   assert.equal(proof(50, 1), 'attention');
   assert.equal(proof(null, 0), 'missing');
+  for (const gap of ['leftOut', 'excluded', 'unstable']) {
+    const summary = { score: 100, caught: 1, missed: 0, notJudged: 0 };
+    const partial = proofSection({ summary, results: [], [gap]: ['x'] });
+    assert.equal(partial.state, 'attention', gap);
+    assert.match(partial.summary, /Only a part: 1 (break|test) not/);
+  }
 
   const requirement = (priority, status) =>
     requirementSection({ requirements: [{ id: 'A-1', title: 'x', priority, status, tests: [] }] }).state;
