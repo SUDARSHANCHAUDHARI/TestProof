@@ -126,6 +126,28 @@ function matchingBracket(code, start) {
 
 const DECLARATION =
   /\b(describe|test|it)(?:\.(only|skip|fixme|fail|todo|concurrent))?\s*\(\s*(['"`])((?:\\.|(?!\3).)*)\3/g;
+const EACH = /\b(describe|test|it)(?:\.(?:only|skip|failing|concurrent))*\.each\s*(?:<[^(`]*>)?\s*(?=[(`])/g;
+const TITLE = /^\(\s*(['"`])((?:\\.|(?!\1).)*)\1/;
+
+/** Every describe and test in the file, in order. `callStart` is the bracket in front of the title. */
+function declarations(code) {
+  const plain = [...code.matchAll(DECLARATION)].map((match) => ({
+    index: match.index,
+    kind: match[1],
+    title: match[4],
+    callStart: code.indexOf('(', match.index),
+  }));
+  // it.each(table)('title', ...) and it.each`table`('title', ...): the title is in the second call.
+  const each = [...code.matchAll(EACH)].flatMap((match) => {
+    const table = match.index + match[0].length;
+    const tableEnd = code[table] === '(' ? matchingBracket(code, table) : code.indexOf('`', table + 1);
+    const callStart = tableEnd === -1 ? -1 : code.indexOf('(', tableEnd);
+    const title = callStart === -1 ? undefined : code.slice(callStart).match(TITLE)?.[2];
+    return title === undefined ? [] : [{ index: match.index, kind: match[1], title, callStart }];
+  });
+  return [...plain, ...each].sort((a, b) => a.index - b.index);
+}
+
 const links = new Map(); // requirement id -> [{ test, file }]
 const untagged = [];
 let testCount = 0;
@@ -134,24 +156,22 @@ for (const file of existsSync(options.tests) ? listFiles(options.tests) : []) {
   const code = readFileSync(file, 'utf8');
   const rel = relative(process.cwd(), file);
   const scopes = []; // describe blocks: { end, ids, title }
-  for (const match of code.matchAll(DECLARATION)) {
-    const [, kind, , , title] = match;
+  for (const { index, kind, title, callStart } of declarations(code)) {
     if (
       kind === 'test' &&
       /^test\.(describe|step|use|beforeEach|afterEach|beforeAll|afterAll|extend|info)/.test(
-        code.slice(match.index, match.index + 20),
+        code.slice(index, index + 20),
       )
     )
       continue;
-    const callStart = code.indexOf('(', match.index);
     const callEnd = matchingBracket(code, callStart);
     // Tags live in the title or the options object, i.e. before the callback starts.
     const callback = code
       .slice(callStart, callEnd)
-      .search(/(async\s*)?\(\s*(\{[^)]*\})?\s*(,\s*\w+)?\s*\)\s*=>|function\s*\(/);
+      .search(/(async\s*)?(\([^()]*\)|\b\w+)\s*=>|function\s*\w*\s*\(/);
     const head = code.slice(callStart, callback === -1 ? callEnd : callStart + callback);
     const ownIds = [...head.matchAll(ID)].map((m) => m[1]);
-    while (scopes.length && scopes.at(-1).end < match.index) scopes.pop();
+    while (scopes.length && scopes.at(-1).end < index) scopes.pop();
     if (kind === 'describe') {
       scopes.push({ end: callEnd, ids: ownIds, title });
       continue;
@@ -183,10 +203,10 @@ if (options.results && existsSync(options.results)) {
 }
 const normalise = (text) =>
   text.replace(ID, '').replace(/[›>]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-/** Titles built in a loop (`${name}`) match any text in that position. */
+/** Titles built in a loop (`${name}`, or %s and $name in it.each) match any text in that position. */
 const matcher = (testName) => {
   const pattern = normalise(testName)
-    .split(/\$\{[^}]*\}/)
+    .split(/\$\{[^}]*\}|%[sdifjoOp#$]|\$[A-Za-z_][\w.]*/)
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('.+');
   return new RegExp(`(^|\\s)${pattern}$`);
