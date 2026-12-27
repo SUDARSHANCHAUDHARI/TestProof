@@ -1,0 +1,11 @@
+node_modules/
+.claude/
+package-lock.json
+test-results/
+playwright-report/
+blob-report/
+reports/
+allure-results/
+allure-report/
+coverage/
+.auth/
