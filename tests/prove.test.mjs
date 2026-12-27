@@ -10,7 +10,7 @@ const SCRIPT = join(TEMPLATES, 'shared', 'scripts', 'prove.mjs');
 const { changeJson, learnIds, pathPattern, startProxies } = await import(join(TEMPLATES, 'shared', 'scripts', 'prove-proxy.mjs'));
 const {
   assignTraffic, dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, readJestResults, summarise,
-  toMarkdown, writeRule,
+  testsNeedingWrites, toMarkdown, writeRule,
 } = await import(SCRIPT);
 
 // A small app that counts the writes it really receives.
@@ -91,6 +91,16 @@ test('jest: traffic of beforeAll belongs to its own file', () => {
   assert.deepEqual(assignTraffic(tests, log).map((entry) => entry.test), [
     'a.test.ts t0', 'a.test.ts t0', 'a.test.ts t1', 'b.test.ts t1', 'b.test.ts t1', 'b.test.ts t2',
   ]);
+});
+
+test('a shared login that is blocked never counts as a caught break', () => {
+  const entry = { origin, method: 'GET', path: '/items', test: 'second' };
+  const login = { origin, method: 'POST', path: '/login', isWrite: true, isLocked: true, body: '{"token":"x"}', test: 'first' };
+  const item = { kind: 'numbers', title: 'x', origin, method: 'GET', path: '/items', tests: new Set(['second']) };
+  const need = testsNeedingWrites(item, [login, entry]);
+  const failed = [{ id: 'second', outcome: 'failed' }];
+  assert.equal(judge(item, failed, { hits: 1, blocked: ['POST /login'] }, need).verdict, 'not judged');
+  assert.equal(judge(item, failed, { hits: 1, blocked: [] }, need).verdict, 'caught');
 });
 
 test('the report says next to the score what the score leaves out', () => {
