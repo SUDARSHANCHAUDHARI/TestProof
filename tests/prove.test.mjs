@@ -7,7 +7,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { TEMPLATES, tempDir } from './helpers.mjs';
 
 const SCRIPT = join(TEMPLATES, 'shared', 'scripts', 'prove.mjs');
-const { changeJson, pathPattern, startProxies } = await import(join(TEMPLATES, 'shared', 'scripts', 'prove-proxy.mjs'));
+const { changeJson, learnIds, pathPattern, startProxies } = await import(join(TEMPLATES, 'shared', 'scripts', 'prove-proxy.mjs'));
 const { dropUnstable, isAllowedHost, judge, parseOptions, planBreaks, summarise, writeRule } = await import(SCRIPT);
 
 // A small app that counts the writes it really receives.
@@ -19,6 +19,7 @@ before(async () => {
     let body = '';
     for await (const chunk of req) body += chunk;
     const json = (status, data) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data));
+    if (req.url.startsWith('/accounts/')) return json(200, { id: req.url.split('/')[2], balance: 10 });
     if (req.url === '/') {
       const headers = { 'content-type': 'text/html', 'content-security-policy': "default-src 'self'" };
       return res.writeHead(200, headers).end('<html><head></head><body><button>Go</button></body></html>');
@@ -49,6 +50,30 @@ test('changes content but never ids, links or dates', () => {
 test('groups addresses that differ only by id', () => {
   assert.equal(pathPattern('/users/42/orders'), '/users/:id/orders');
   assert.equal(pathPattern('/api/v1/users'), '/api/v1/users');
+});
+
+test('learns short random ids from the answers and leaves words alone', () => {
+  const ids = new Set();
+  learnIds('{"results":[{"id":"a3TVorGeGe","userId":"mnSCMa_Zzf","likeIds":["pV5-39hTKv"],"name":"Checking1"}]}', ids);
+  learnIds('{"id":"accounts"}', ids);
+  learnIds('not json', ids);
+  assert.deepEqual([...ids], ['a3TVorGeGe', 'mnSCMa_Zzf', 'pV5-39hTKv']);
+  assert.equal(pathPattern('/bankAccounts/mnSCMa_Zzf', ids), '/bankAccounts/:id');
+  assert.equal(pathPattern('/checkAuth/accounts', ids), '/checkAuth/accounts');
+});
+
+test('the proxy breaks a record it only knows by a short random id', async () => {
+  const proxy = await startProxies([origin]);
+  try {
+    const account = `${proxy.urlFor(origin)}/accounts/a3TVorGeGe`;
+    await fetch(account);
+    assert.equal(proxy.state.log[0].path, '/accounts/:id', 'the first request already counts');
+    proxy.reset({ origin, method: 'GET', path: '/accounts/:id', kind: 'numbers' });
+    assert.equal((await (await fetch(account)).json()).balance, 11);
+    assert.equal(proxy.state.hits, 1);
+  } finally {
+    proxy.close();
+  }
 });
 
 test('allows only this computer unless a host is named in full', () => {

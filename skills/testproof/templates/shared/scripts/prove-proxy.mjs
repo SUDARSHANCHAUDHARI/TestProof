@@ -16,14 +16,39 @@ const STRUCTURAL_KEY =
 const STRUCTURAL_TEXT = /^\s*$|^https?:|^\/|^\d{4}-\d\d-\d\d|^[\w.+-]+@[\w-]+\.|^[0-9a-f-]{32,}$|^\S{25,}$/i;
 const NUMERIC_TEXT = /^\d+(\.\d+)?$/;
 
-/** '/users/42' and '/users/43' are the same endpoint: '/users/:id'. Also runs inside the page. */
-export function pathPattern(path) {
+const ID_KEY = /^(_?id|uuid|guid)$|(_ids?|Ids?)$/;
+// A digit or a capital letter is required, so a plain word such as 'users' never becomes an id.
+const ID_VALUE = /^(?=.*[\dA-Z])[\w-]{6,}$/;
+
+/**
+ * '/users/42' and '/users/43' are the same endpoint: '/users/:id'.
+ * `ids` holds the ids the app has sent so far. Short random ids ('a3TVorGeGe') cannot be told from words by shape.
+ */
+export function pathPattern(path, ids = new Set()) {
   return path
     .split('/')
     .map((part) =>
-      /^\d+$|^[0-9a-f]{8}-[0-9a-f-]{27}$|^[0-9a-f]{12,}$|\d{4,}|%40|@/i.test(part) ? ':id' : part,
+      ids.has(part) || /^\d+$|^[0-9a-f]{8}-[0-9a-f-]{27}$|^[0-9a-f]{12,}$|\d{4,}|%40|@/i.test(part)
+        ? ':id'
+        : part,
     )
     .join('/');
+}
+
+/** Adds every id in the JSON text to `ids`. */
+export function learnIds(text, ids) {
+  const visit = (value, key) => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, key);
+    } else if (value && typeof value === 'object') {
+      for (const [name, item] of Object.entries(value)) visit(item, name);
+    } else if (typeof value === 'string' && ID_KEY.test(key) && ID_VALUE.test(value)) ids.add(value);
+  };
+  try {
+    visit(JSON.parse(text), '');
+  } catch {
+    // Not JSON after all: nothing to learn.
+  }
 }
 
 function mapValues(value, change, key = '') {
@@ -71,7 +96,16 @@ export function changeJson(text, kind) {
 }
 
 /** Reports every button click, and swallows clicks on the button that is broken. Runs inside the page. */
-function clickProbe(clickPath, toPattern, dead) {
+function clickProbe(clickPath, dead) {
+  // The page does not know the ids of the app, so ':id' stands for any part with a digit or a capital letter.
+  const isDeadPath = (path) => {
+    const parts = path.split('/');
+    const wanted = dead.path.split('/');
+    return (
+      parts.length === wanted.length &&
+      wanted.every((part, i) => part === parts[i] || (part === ':id' && /[\dA-Z@]/.test(parts[i])))
+    );
+  };
   window.addEventListener(
     'click',
     (event) => {
@@ -79,10 +113,10 @@ function clickProbe(clickPath, toPattern, dead) {
       if (!button) return;
       const label = button.getAttribute('aria-label') || button.innerText || button.value || '';
       const click = {
-        path: toPattern(location.pathname),
+        path: location.pathname,
         name: label.trim().replace(/\s+/g, ' ').replace(/\d+/g, '#').slice(0, 60),
       };
-      const isDead = dead && dead.path === click.path && dead.name === click.name;
+      const isDead = dead && dead.name === click.name && isDeadPath(click.path);
       if (isDead) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -95,15 +129,15 @@ function clickProbe(clickPath, toPattern, dead) {
 
 function withProbe(html, dead) {
   const deadJson = JSON.stringify(dead ?? null).replace(/</g, '\\u003c');
-  const script = `<script>(${clickProbe})(${JSON.stringify(CLICK_PATH)}, ${pathPattern}, ${deadJson})</script>`;
+  const script = `<script>(${clickProbe})(${JSON.stringify(CLICK_PATH)}, ${deadJson})</script>`;
   // Before everything else, so no script of the app can register a click handler first.
   const page = html.replace(/\sintegrity=("[^"]*"|'[^']*')/gi, '');
   return /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (tag) => tag + script) : script + page;
 }
 
 /** GraphQL sends reads as POST. Anything not clearly a read counts as a write. */
-function describeRequest(method, path, body) {
-  const pattern = pathPattern(path);
+function describeRequest(method, path, body, ids) {
+  const pattern = pathPattern(path, ids);
   if (method === 'POST' && /graphql/i.test(path)) {
     try {
       const { query, operationName } = JSON.parse(body.toString());
@@ -137,6 +171,8 @@ const localCookie = (cookie) => {
 export async function startProxies(origins, { canWrite = () => false } = {}) {
   const state = { active: null, log: [], hits: 0, blocked: [] };
   const servers = [];
+  // Kept for the whole session: a break run asks for ids that an earlier run saw.
+  const ids = new Set();
   const toProxy = new Map();
 
   const swap = (text, pairs) => {
@@ -160,13 +196,13 @@ export async function startProxies(origins, { canWrite = () => false } = {}) {
 
     if (req.url === CLICK_PATH) {
       const { path, name, isDead } = JSON.parse(body.toString());
-      state.log.push({ time, origin, method: 'CLICK', path, name });
+      state.log.push({ time, origin, method: 'CLICK', path: pathPattern(path, ids), name });
       if (isDead) state.hits++;
       return res.writeHead(204).end();
     }
 
     const url = new URL(origin + req.url);
-    const endpoint = describeRequest(req.method, url.pathname, body);
+    const endpoint = describeRequest(req.method, url.pathname, body, ids);
     const isTarget =
       active?.origin === origin && active.method === endpoint.method && active.path === endpoint.path;
     const answer = (status, type, content) => {
@@ -223,7 +259,12 @@ export async function startProxies(origins, { canWrite = () => false } = {}) {
     const original = await readBody(upstream);
     // Without a text type the bytes stay untouched.
     let content = type ? toLocal(original.toString()) : original;
-    if (type.includes('json')) record.body = content;
+    if (type.includes('json')) {
+      record.body = content;
+      learnIds(content, ids);
+      // The first request for a record may be the one that shows its id.
+      record.path = describeRequest(req.method, url.pathname, body, ids).path;
+    }
     record.setsCookie = 'set-cookie' in upstream.headers;
     state.log.push(record);
 
