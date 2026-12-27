@@ -8,7 +8,7 @@ Migration is a rewrite against the real app, guided by the old tests; not a line
    (read-only, no network).
    It reports frameworks, test counts, hard waits, XPath, custom commands, stubs, skipped tests, hotspots and a
    migration order (lowest risk per test first). Read its numbers back to the user and agree on scope.
-2. **Baseline.** If the old suite runs, record its results (pass / fail / flaky per test). Migrating a failing
+2. **Baseline.** If the old suite runs, record its results (passed, failed or flaky, per test). Migrating a failing
    test produces a failing test: decide first.
 3. **Scaffold** the new project (scaffolding.md) next to the old one, same repo is fine (`e2e-playwright/`).
 4. **Pilot** the first area completely: it creates the fixtures, page objects and login everything else uses.
